@@ -278,7 +278,7 @@ Página de lectura, en una columna de 70 caracteres de ancho máximo:
 
 ### 3.5 Donar (`/donate`) — CU-05
 
-**Escritorio:** dos columnas. A la izquierda, un texto sobre a qué se destinan las donaciones y, debajo, «Los buitres que cuidamos»: una foto de cada especie (buitre leonado, quebrantahuesos, buitre negro y alimoche) en una cuadrícula de 2 × 2, recortadas a 4:3 con `--radius-md` y el nombre de la especie debajo (`--font-size-sm`, `--color-text-muted`); a la derecha, el formulario. Las fotos están en `client/src/assets/donar/` (800 px). **Móvil:** texto breve arriba, solo la primera foto y el formulario debajo.
+**Escritorio:** dos columnas. A la izquierda, un texto sobre a qué se destinan las donaciones y, debajo, «Los buitres que cuidamos»: una foto de cada especie (buitre leonado, quebrantahuesos, buitre negro y alimoche) en una cuadrícula de 2 × 2, recortadas a 4:3 con `--radius-md`, sin texto visible (cada una con su texto alternativo); a la derecha, el formulario. Las fotos están en `client/src/assets/donar/` (800 px). **Móvil:** texto breve arriba, solo la primera foto y el formulario debajo.
 
 ```text
 ╭──────────────────────────────────────────╮

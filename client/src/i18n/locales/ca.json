@@ -1390,13 +1390,9 @@
     "downloadReceipt": "Descarrega el rebut",
     "photos": {
       "label": "Els voltors que cuidem",
-      "griffon": "Voltor comú",
       "griffonAlt": "Voltor comú posat, amb el coll de plomissol clar",
-      "bearded": "Trencalòs",
       "beardedAlt": "Primer pla d’un trencalòs d’ulls ataronjats",
-      "cinereous": "Voltor negre",
       "cinereousAlt": "Primer pla d’un voltor negre de plomatge fosc",
-      "egyptian": "Aufrany",
       "egyptianAlt": "Aufrany blanc amb les plomes del cap eriçades"
     }
   },

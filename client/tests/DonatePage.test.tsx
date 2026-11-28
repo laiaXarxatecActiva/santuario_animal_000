@@ -203,14 +203,22 @@ describe('CU-05 Hacer una donación', () => {
 });
 
 describe('CU-05 Donar: fotos de las especies que se cuidan', () => {
-  it('junto al texto, una foto de cada especie con su nombre y un texto alternativo', async () => {
+  it('junto al texto, una foto de cada especie, sin texto visible y con un texto alternativo', async () => {
     mockApi({});
     renderRoute('/donate');
     const fotos = await screen.findByRole('list', { name: 'Los buitres que cuidamos' });
-    const especies = within(fotos)
-      .getAllByRole('listitem')
-      .map((li) => li.textContent);
-    expect(especies).toEqual(['Buitre leonado', 'Quebrantahuesos', 'Buitre negro', 'Alimoche']);
+    // Sin pies de foto: solo las imágenes.
+    for (const li of within(fotos).getAllByRole('listitem')) expect(li.textContent).toBe('');
+    expect(
+      within(fotos)
+        .getAllByRole('img')
+        .map((img) => img.getAttribute('alt')),
+    ).toEqual([
+      'Buitre leonado posado, con el cuello de plumón claro',
+      'Primer plano de un quebrantahuesos de ojos anaranjados',
+      'Primer plano de un buitre negro de plumaje oscuro',
+      'Alimoche blanco con las plumas de la cabeza erizadas',
+    ]);
     const imagenes = within(fotos).getAllByRole('img');
     expect(imagenes).toHaveLength(4);
     for (const img of imagenes) {
