@@ -15,6 +15,8 @@ import { Alert } from '../../components/Alert';
 import { Button } from '../../components/Button';
 import { Checkbox, InlineField, InlineSelect } from '../../components/FormFields';
 import { TimeField } from '../../components/TimeField';
+import { SaveBar } from '../../components/admin/SaveBar';
+import { useUnsavedChanges } from '../../hooks/useUnsavedChanges';
 
 import { useAlertSettings, WORK_KEY } from '../../hooks/useWork';
 import { errorMessage } from '../../utils/apiErrors';
@@ -62,16 +64,24 @@ export function AlertSettingsPage() {
 function Formulario({ inicial }: { inicial: AlertSettingsDto }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
+  // Lo último guardado: «Descartar cambios» vuelve aquí y sirve para saber si hay cambios.
+  const [guardado, setGuardado] = useState<AlertSettingsBody>(inicial);
   const [tipos, setTipos] = useState<StaffEmailAlertType[]>(inicial.emailAlertTypes);
   const [resumen, setResumen] = useState(inicial.dailySummaryEnabled);
   const [hora, setHora] = useState(inicial.dailySummaryTime);
   const [comidas, setComidas] = useState(String(inicial.lowIntakeMeals));
+  const hayCambios =
+    STAFF_EMAIL_ALERT_TYPES.some((x) => tipos.includes(x) !== guardado.emailAlertTypes.includes(x)) ||
+    resumen !== guardado.dailySummaryEnabled ||
+    hora !== guardado.dailySummaryTime ||
+    comidas !== String(guardado.lowIntakeMeals);
   const [errores, setErrores] = useState<Record<string, string>>({});
   const [aviso, setAviso] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
   const guardar = useMutation({
     mutationFn: (datos: AlertSettingsBody) => workApi.alertSettings.update(datos),
-    onSuccess: async () => {
+    onSuccess: async (_respuesta, datos) => {
+      setGuardado(datos);
       setAviso({ type: 'success', message: t('work.alertSettings.saved') });
       await queryClient.invalidateQueries({ queryKey: [...WORK_KEY, 'alert-settings'] });
     },
@@ -80,6 +90,17 @@ function Formulario({ inicial }: { inicial: AlertSettingsDto }) {
       else setAviso({ type: 'error', message: errorMessage(t, e) });
     },
   });
+
+  const { ventana } = useUnsavedChanges(hayCambios && !guardar.isPending);
+
+  const descartar = () => {
+    setTipos(guardado.emailAlertTypes);
+    setResumen(guardado.dailySummaryEnabled);
+    setHora(guardado.dailySummaryTime);
+    setComidas(String(guardado.lowIntakeMeals));
+    setErrores({});
+    setAviso(null);
+  };
 
   const alternar = (tipo: StaffEmailAlertType) =>
     setTipos((actuales) => (actuales.includes(tipo) ? actuales.filter((x) => x !== tipo) : [...actuales, tipo]));
@@ -159,11 +180,16 @@ function Formulario({ inicial }: { inicial: AlertSettingsDto }) {
           )}
         </InlineField>
       </fieldset>
-      <div>
-        <Button type="submit" disabled={guardar.isPending}>
+      {/* Siempre a la vista, pegada abajo (DESIGN_SYSTEM §8.9). */}
+      <SaveBar dirty={hayCambios}>
+        <Button type="submit" disabled={!hayCambios || guardar.isPending}>
           {guardar.isPending ? t('admin.common.saving') : t('admin.common.save')}
         </Button>
-      </div>
+        <Button variant="outline" disabled={!hayCambios || guardar.isPending} onClick={descartar}>
+          {t('admin.common.discard')}
+        </Button>
+      </SaveBar>
+      {ventana}
     </form>
   );
 }

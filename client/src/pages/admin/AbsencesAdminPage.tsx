@@ -22,6 +22,7 @@ import iconStyles from '../../components/IconButton.module.css';
 import { Modal } from '../../components/Modal';
 import { useAdminUsers } from '../../hooks/useAdmin';
 import { SHIFTS_KEY, TASKS_KEY, useAbsences } from '../../hooks/useWork';
+import { hayCambios } from '../../utils/cambios';
 import { errorMessage } from '../../utils/apiErrors';
 import { erroresDeApi, erroresPorCampo } from '../../utils/erroresPorCampo';
 import { formatShortDate, formatWeekdayDate } from '../../utils/format';
@@ -199,6 +200,7 @@ function FormularioAusencia({
   const usuarios = useAdminUsers({ status: 'active', pageSize: 100, sort: 'name' });
   const trabajadores = (usuarios.data?.data ?? []).filter((u) => isWorkerRole(u.role));
   const [campos, setCampos] = useState({ userId: '', startDate: '', endDate: '', type: '', notes: '' });
+  const [inicial] = useState(campos);
   const [errores, setErrores] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
   const cambiar = (campo: keyof typeof campos, valor: string) => setCampos((c) => ({ ...c, [campo]: valor }));
@@ -218,13 +220,15 @@ function FormularioAusencia({
       open
       title={t('work.absences.new')}
       onClose={onClose}
+      dirty={hayCambios(inicial, campos) && !guardar.isPending}
+      primaryFirst
       footer={
         <>
-          <Button variant="outline" onClick={onClose}>
-            {t('admin.common.cancel')}
-          </Button>
           <Button type="submit" form={formId} disabled={guardar.isPending}>
             {guardar.isPending ? t('admin.common.saving') : t('admin.common.save')}
+          </Button>
+          <Button variant="outline" onClick={onClose}>
+            {t('admin.common.cancel')}
           </Button>
         </>
       }

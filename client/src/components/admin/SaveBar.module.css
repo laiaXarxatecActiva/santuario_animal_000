@@ -1,0 +1,66 @@
+/*
+ * Barra de guardar del panel (DESIGN_SYSTEM §8.9): al final del formulario, pegada al
+ * borde inferior de la pantalla mientras se recorre, sin tapar el menú lateral.
+ */
+.saveBar {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-bg);
+}
+
+/* Avisos y texto a la izquierda, botones a la derecha (en móvil, avisos encima). */
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.messages {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.text {
+  margin: 0;
+  font-weight: 600;
+}
+
+/*
+ * En móvil, los botones ocupan el ancho, uno al lado del otro. En el código va primero
+ * la acción principal (con el tabulador se llega antes a «Guardar» que a «Cancelar»),
+ * pero se ve a la derecha.
+ */
+.actions {
+  display: flex;
+  flex-direction: row-reverse;
+  gap: var(--space-2);
+}
+
+.actions > * {
+  flex: 1;
+}
+
+@media (min-width: 768px) {
+  .content {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .messages {
+    flex: 1;
+  }
+
+  .actions {
+    flex-shrink: 0;
+    justify-content: flex-start;
+    margin-left: auto;
+  }
+
+  .actions > * {
+    flex: none;
+  }
+}

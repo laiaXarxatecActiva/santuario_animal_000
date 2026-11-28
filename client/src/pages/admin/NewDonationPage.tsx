@@ -8,9 +8,11 @@ import { Link, useNavigate } from 'react-router';
 import { adminApi } from '../../api/admin';
 import { ApiError } from '../../api/client';
 import { Alert } from '../../components/Alert';
-import { Button } from '../../components/Button';
+import { Button, ButtonLink } from '../../components/Button';
+import { SaveBar } from '../../components/admin/SaveBar';
 import { Checkbox, TextAreaField, TextField } from '../../components/FormFields';
 import { ADMIN_DONATIONS_KEY } from '../../hooks/useAdmin';
+import { useUnsavedChanges } from '../../hooks/useUnsavedChanges';
 import { applyFieldErrors, errorMessage } from '../../utils/apiErrors';
 import { flashState } from '../../utils/flash';
 import { todayInSanctuary } from '../../utils/format';
@@ -41,12 +43,13 @@ export function NewDonationPage() {
   const {
     register,
     handleSubmit,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = form;
 
   const crear = useMutation({
     mutationFn: adminApi.donations.create,
     onSuccess: async () => {
+      permitirSalida();
       await queryClient.invalidateQueries({ queryKey: ADMIN_DONATIONS_KEY });
       void navigate('/admin/donations', {
         state: flashState({ type: 'success', message: t('admin.donations.created') }),
@@ -57,6 +60,8 @@ export function NewDonationPage() {
       else setError(errorMessage(t, e));
     },
   });
+
+  const { ventana, permitirSalida } = useUnsavedChanges(isDirty && !crear.isPending);
 
   return (
     <div className={styles.page}>
@@ -103,11 +108,16 @@ export function NewDonationPage() {
           error={errors.message?.message}
           {...register('message')}
         />
-        <div className={styles.headerActions}>
+        {/* Siempre a la vista, pegada abajo (DESIGN_SYSTEM §8.9). */}
+        <SaveBar>
           <Button type="submit" disabled={crear.isPending}>
             {crear.isPending ? t('admin.common.saving') : t('admin.donations.new')}
           </Button>
-        </div>
+          <ButtonLink variant="outline" to="/admin/donations" onClick={permitirSalida}>
+            {t('admin.common.cancel')}
+          </ButtonLink>
+        </SaveBar>
+        {ventana}
       </form>
     </div>
   );

@@ -18,6 +18,7 @@ import { Modal } from '../../components/Modal';
 import { ActivityLogTable } from '../../components/admin/ActivityLogTable';
 import { UserStatusBadge } from '../../components/admin/UserStatusBadge';
 import { UserQualifications } from '../../components/work/UserQualifications';
+import { useUnsavedChanges } from '../../hooks/useUnsavedChanges';
 import { ADMIN_USERS_KEY, adminUserKey, useAdminActivityLogs, useAdminUser } from '../../hooks/useAdmin';
 import { useSession } from '../../hooks/useSession';
 import { errorMessage } from '../../utils/apiErrors';
@@ -64,6 +65,10 @@ function Ficha({ usuario }: { usuario: AdminUserDetailDto }) {
   const navigate = useNavigate();
   const propia = usuario.id === yo?.id;
   const [rol, setRol] = useState<RolTrabajador>(usuario.role === 'admin' ? 'admin' : 'caretaker');
+  const [cualificacionesSinGuardar, setCualificacionesSinGuardar] = useState(false);
+  // Un rol elegido sin pulsar «Cambiar rol» o cualificaciones sin guardar: salir pregunta.
+  const rolSinGuardar = isWorkerRole(usuario.role) && usuario.status === 'active' && rol !== usuario.role;
+  const { ventana, permitirSalida } = useUnsavedChanges(rolSinGuardar || cualificacionesSinGuardar);
   const nombre = `${usuario.firstName} ${usuario.lastName}`;
   const esAdoptante = usuario.role === 'adopter';
   const adopcionesAbiertas = usuario.adoptions.some((a) => ['pending', 'active', 'paused'].includes(a.status));
@@ -132,6 +137,7 @@ function Ficha({ usuario }: { usuario: AdminUserDetailDto }) {
     onSuccess: async () => {
       queryClient.removeQueries({ queryKey: adminUserKey(usuario.id) });
       await refrescar();
+      permitirSalida();
       await navigate('/admin/users', {
         state: flashState({ type: 'success', message: t('admin.users.deleted', { name: nombre }) }),
       });
@@ -262,7 +268,9 @@ function Ficha({ usuario }: { usuario: AdminUserDetailDto }) {
 
       {esAdoptante && <Adopciones usuario={usuario} />}
       {esAdoptante && <Aportaciones usuario={usuario} />}
-      {isWorkerRole(usuario.role) && <UserQualifications userId={usuario.id} />}
+      {isWorkerRole(usuario.role) && (
+        <UserQualifications userId={usuario.id} onCambios={setCualificacionesSinGuardar} />
+      )}
       {isWorkerRole(usuario.role) && <Actividad userId={usuario.id} />}
 
       <Modal
@@ -331,6 +339,7 @@ function Ficha({ usuario }: { usuario: AdminUserDetailDto }) {
           onConfirmar={(motivo) => cerrarSesiones.mutate(motivo)}
         />
       )}
+      {ventana}
     </div>
   );
 }
@@ -367,6 +376,7 @@ function VentanaCerrarSesiones({
       open
       title={t('admin.users.confirmLogoutAll', { name: nombre })}
       onClose={onCerrar}
+      dirty={motivo !== '' && !enviando}
       footer={
         <>
           <Button variant="outline" data-autofocus onClick={onCerrar}>
@@ -440,6 +450,7 @@ function VentanaEliminar({
       open
       title={t('admin.users.confirmDelete', { name: nombre })}
       onClose={onCerrar}
+      dirty={motivo !== '' && !enviando}
       footer={
         <>
           <Button variant="outline" data-autofocus onClick={onCerrar}>
@@ -508,6 +519,7 @@ function VentanaAnonimizar({
       open
       title={t('admin.users.confirmAnonymize', { name: nombre })}
       onClose={onCerrar}
+      dirty={motivo !== '' && !enviando}
       footer={
         <>
           <Button variant="outline" data-autofocus onClick={onCerrar}>

@@ -25,6 +25,7 @@ import { SelectField, TextAreaField, TextField } from '../FormFields';
 import { PhotoPicker } from '../PhotoPicker';
 import { Modal } from '../Modal';
 import styles from '../../pages/admin/AdminPage.module.css';
+import { hayCambios } from '../../utils/cambios';
 
 /** CU-70: cualquier trabajador comunica una incidencia (desde «Incidencias» o «Mi día»). */
 export function IncidentFormModal({
@@ -46,6 +47,7 @@ export function IncidentFormModal({
     animalId: '',
   });
   const [fotos, setFotos] = useState<File[]>([]);
+  const [inicial] = useState(campos);
   const [errores, setErrores] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
   const cambiar = <K extends keyof typeof campos>(campo: K, valor: (typeof campos)[K]) =>
@@ -66,13 +68,15 @@ export function IncidentFormModal({
       open
       title={t('work.incidents.report')}
       onClose={onClose}
+      dirty={(hayCambios(inicial, campos) || fotos.length > 0) && !enviar.isPending}
+      primaryFirst
       footer={
         <>
-          <Button variant="outline" onClick={onClose}>
-            {t('admin.common.cancel')}
-          </Button>
           <Button type="submit" form={formId} disabled={enviar.isPending}>
             {enviar.isPending ? t('work.incidents.sending') : t('work.incidents.send')}
+          </Button>
+          <Button variant="outline" onClick={onClose}>
+            {t('admin.common.cancel')}
           </Button>
         </>
       }

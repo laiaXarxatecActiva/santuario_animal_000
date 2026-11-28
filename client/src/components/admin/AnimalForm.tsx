@@ -10,9 +10,11 @@ import { Controller, useForm, type UseFormSetError } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { useAdminSpecies } from '../../hooks/useAdmin';
 import { useZones } from '../../hooks/useWork';
-import { Button } from '../Button';
+import { useUnsavedChanges } from '../../hooks/useUnsavedChanges';
+import { Button, ButtonLink } from '../Button';
 import { SelectField, TextAreaField, TextField } from '../FormFields';
 import { Switch } from '../Switch';
+import { SaveBar } from './SaveBar';
 import styles from './AnimalForm.module.css';
 
 export const ANIMAL_FIELDS = [
@@ -30,12 +32,24 @@ export const ANIMAL_FIELDS = [
   'zoneId',
 ] as const;
 
+/** Lo que puede hacer quien envía el formulario cuando responde el servidor. */
+export interface AccionesAnimalForm {
+  setError: UseFormSetError<AnimalBody>;
+  /** Edición guardada: lo escrito pasa a ser lo guardado (sin cambios pendientes). */
+  guardado: () => void;
+  /** Alta creada: se puede ir a la ficha sin el aviso de cambios sin guardar. */
+  permitirSalida: () => void;
+}
+
 interface AnimalFormProps {
+  /** Con animal, edición ([Descartar cambios] [■ Guardar cambios]); sin él, alta. */
   animal?: AdminAnimalDto;
+  /** En el alta, adónde lleva «Cancelar». */
+  cancelTo?: string;
   submitLabel: string;
   submittingLabel: string;
   pending: boolean;
-  onSubmit: (datos: AnimalData, setError: UseFormSetError<AnimalBody>) => void;
+  onSubmit: (datos: AnimalData, acciones: AccionesAnimalForm) => void;
 }
 
 const valoresIniciales = (a?: AdminAnimalDto): AnimalBody => ({
@@ -55,7 +69,7 @@ const valoresIniciales = (a?: AdminAnimalDto): AnimalBody => ({
 
 // Formulario de alta y edición de un animal (CU-28, SCREENS §5.4 pestaña «Datos»).
 // Un animal fallecido o trasladado no lo usa: sus datos solo se consultan (RN-22).
-export function AnimalForm({ animal, submitLabel, submittingLabel, pending, onSubmit }: AnimalFormProps) {
+export function AnimalForm({ animal, cancelTo, submitLabel, submittingLabel, pending, onSubmit }: AnimalFormProps) {
   const { t } = useTranslation();
   const especies = useAdminSpecies();
   const zonas = useZones();
@@ -66,15 +80,19 @@ export function AnimalForm({ animal, submitLabel, submittingLabel, pending, onSu
     control,
     handleSubmit,
     setError,
-    formState: { errors },
+    reset,
+    getValues,
+    formState: { errors, isDirty },
   } = useForm<AnimalBody, unknown, AnimalData>({
     resolver: zodResolver(animalBodySchema),
     defaultValues: valoresIniciales(animal),
   });
+  const { ventana, permitirSalida } = useUnsavedChanges(isDirty && !pending);
+  const acciones: AccionesAnimalForm = { setError, guardado: () => reset(getValues()), permitirSalida };
   const opcional = (clave: string) => t('form.optional', { label: t(clave) });
 
   return (
-    <form noValidate className={styles.form} onSubmit={handleSubmit((datos) => onSubmit(datos, setError))}>
+    <form noValidate className={styles.form} onSubmit={handleSubmit((datos) => onSubmit(datos, acciones))}>
       <div className={styles.columns}>
         <fieldset className={styles.fieldset}>
           <legend className={styles.legend}>{t('admin.animal.identification')}</legend>
@@ -180,11 +198,23 @@ export function AnimalForm({ animal, submitLabel, submittingLabel, pending, onSu
           {...register('healthSummary')}
         />
       </fieldset>
-      <div className={styles.submit}>
-        <Button type="submit" disabled={pending}>
+      {/* Siempre a la vista, pegada abajo (DESIGN_SYSTEM §8.9). */}
+      <SaveBar dirty={animal !== undefined && isDirty}>
+        <Button type="submit" disabled={pending || (animal !== undefined && !isDirty)}>
           {pending ? submittingLabel : submitLabel}
         </Button>
-      </div>
+        {animal ? (
+          <Button variant="outline" disabled={!isDirty || pending} onClick={() => reset()}>
+            {t('admin.common.discard')}
+          </Button>
+        ) : (
+          // «Cancelar» cancela: vuelve al listado sin preguntar.
+          <ButtonLink variant="outline" to={cancelTo ?? '/admin/animals'} onClick={permitirSalida}>
+            {t('admin.common.cancel')}
+          </ButtonLink>
+        )}
+      </SaveBar>
+      {ventana}
     </form>
   );
 }

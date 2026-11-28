@@ -1,17 +1,26 @@
-/* Ventana emergente (DESIGN_SYSTEM §8.4). */
+/*
+ * Ventana emergente (DESIGN_SYSTEM §8.4). La cabecera (título y ✕) y el pie (botones)
+ * se quedan siempre a la vista; si el contenido no cabe, solo él se desplaza.
+ */
 .modal {
   /* Centrada: reset.css quita a todo el margen, y el navegador centra el <dialog> con «margin: auto». */
   margin: auto;
   width: calc(100% - 2 * var(--space-4));
   max-width: 560px;
-  /* En pantallas bajas no se sale: se desplaza por dentro. */
+  /* En pantallas bajas no se sale: se desplaza el contenido por dentro. */
   max-height: calc(100% - 2 * var(--space-4));
-  overflow-y: auto;
-  padding: var(--space-5);
+  overflow: hidden;
+  padding: 0;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
   color: var(--color-text);
+}
+
+/* Solo abierta: un <dialog> cerrado debe seguir oculto. */
+.modal[open] {
+  display: flex;
+  flex-direction: column;
 }
 
 .modal::backdrop {
@@ -20,9 +29,11 @@
 
 .header {
   display: flex;
+  flex-shrink: 0;
   gap: var(--space-3);
   align-items: flex-start;
   justify-content: space-between;
+  padding: var(--space-5) var(--space-5) 0;
 }
 
 .title {
@@ -31,30 +42,73 @@
 
 .body {
   display: flex;
+  flex: 1 1 auto;
   flex-direction: column;
   gap: var(--space-4);
-  margin-top: var(--space-4);
+  min-height: 0;
+  overflow-y: auto;
+  /* Hueco para que el anillo de foco de los campos no se corte al desplazar. */
+  padding: var(--space-4) var(--space-5);
+}
+
+.footer {
+  flex-shrink: 0;
+  padding: var(--space-4) var(--space-5) var(--space-5);
+  border-top: 1px solid var(--color-border);
 }
 
 /* En móvil, apilados y con la acción principal (la última) arriba. */
-.footer {
+.actions {
   display: flex;
   flex-direction: column-reverse;
   gap: var(--space-3);
-  margin-top: var(--space-5);
 }
 
-.footer > * {
+.actions > * {
   width: 100%;
 }
 
+/* La principal la primera en el código (tabulador), pero arriba en móvil y a la derecha en escritorio. */
+.actions.primaryFirst {
+  flex-direction: column;
+}
+
+/* Cerrar con cambios sin guardar: el aviso sustituye a los botones del pie. */
+.confirm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  background: var(--color-warning-bg);
+}
+
+.confirmText p {
+  margin: 0;
+}
+
+.confirmTitle {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  font-weight: 600;
+}
+
+.confirmIcon {
+  flex-shrink: 0;
+  color: var(--color-warning);
+}
+
 @media (min-width: 600px) {
-  .footer {
+  .actions {
     flex-direction: row;
     justify-content: flex-end;
   }
 
-  .footer > * {
+  .actions > * {
     width: auto;
+  }
+
+  .actions.primaryFirst {
+    flex-direction: row-reverse;
+    justify-content: flex-start;
   }
 }

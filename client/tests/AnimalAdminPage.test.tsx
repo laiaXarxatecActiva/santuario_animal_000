@@ -215,8 +215,10 @@ describe('CU-28 Ficha del animal sin «Raza»', () => {
   it('el formulario no pide la raza: la especie ya distingue a cada animal', async () => {
     const { enviados } = api();
     renderRoute('/admin/animals/1');
-    await screen.findByLabelText('Carácter (opcional)');
+    const caracter = await screen.findByLabelText('Carácter (opcional)');
     expect(screen.queryByLabelText(/Raza/)).not.toBeInTheDocument();
+    // Sin cambios, «Guardar cambios» está desactivado.
+    await userEvent.type(caracter, ' Mucho.');
     await userEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }));
     await screen.findByText('Cambios guardados');
     expect(enviados('/api/admin/animals/1').at(-1)).not.toHaveProperty('breed');

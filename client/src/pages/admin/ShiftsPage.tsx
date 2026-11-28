@@ -32,6 +32,7 @@ import { CheckboxGroup } from '../../components/work/CheckboxGroup';
 import { useAdminUsers } from '../../hooks/useAdmin';
 import { useSession } from '../../hooks/useSession';
 import { SHIFTS_KEY, TASKS_KEY, useShiftCalendar, useZones } from '../../hooks/useWork';
+import { hayCambios } from '../../utils/cambios';
 import { errorMessage } from '../../utils/apiErrors';
 import { erroresDeApi, erroresPorCampo } from '../../utils/erroresPorCampo';
 import { addDays, formatShortDate, formatWeekdayDate, todayInSanctuary } from '../../utils/format';
@@ -396,6 +397,7 @@ function VentanaAsignar({
   const [zonasElegidas, setZonasElegidas] = useState<number[]>(() =>
     hueco.shift.requirements.map((r) => r.zone.id).sort((a, b) => a - b),
   );
+  const [zonasIniciales] = useState(zonasElegidas);
   const [errores, setErrores] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
 
@@ -419,13 +421,15 @@ function VentanaAsignar({
       open
       title={t('work.shifts.assignTitle', { shift: hueco.shift.name })}
       onClose={onClose}
+      dirty={(persona !== '' || hayCambios(zonasIniciales, zonasElegidas)) && !guardar.isPending}
+      primaryFirst
       footer={
         <>
-          <Button variant="outline" onClick={onClose}>
-            {t('admin.common.cancel')}
-          </Button>
           <Button type="submit" form={formId} disabled={guardar.isPending}>
             {guardar.isPending ? t('admin.common.saving') : t('work.shifts.assign')}
+          </Button>
+          <Button variant="outline" onClick={onClose}>
+            {t('admin.common.cancel')}
           </Button>
         </>
       }

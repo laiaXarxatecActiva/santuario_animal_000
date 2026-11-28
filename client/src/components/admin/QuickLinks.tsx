@@ -7,6 +7,7 @@ import { Button, ButtonLink } from '../Button';
 import { Checkbox } from '../FormFields';
 import { Modal } from '../Modal';
 import styles from './QuickLinks.module.css';
+import { hayCambios } from '../../utils/cambios';
 
 /** Cada persona tiene los suyos en este navegador, aunque lo compartan varias. */
 const clave = (userId: number) => `quick-links:${userId}`;
@@ -111,16 +112,18 @@ function Personalizar({
       open
       title={t('admin.dashboard.quickLinksDialogTitle')}
       onClose={onClose}
+      dirty={hayCambios([...elegidos].sort(), [...marcados].sort())}
+      primaryFirst
       footer={
         <>
-          <Button variant="ghost" onClick={() => setMarcados(new Set(accesosDeSerie(role)))}>
-            {t('admin.dashboard.quickLinksReset')}
+          <Button type="submit" form={formId}>
+            {t('admin.dashboard.quickLinksSave')}
           </Button>
           <Button variant="outline" onClick={onClose}>
             {t('common.cancel')}
           </Button>
-          <Button type="submit" form={formId}>
-            {t('admin.dashboard.quickLinksSave')}
+          <Button variant="ghost" onClick={() => setMarcados(new Set(accesosDeSerie(role)))}>
+            {t('admin.dashboard.quickLinksReset')}
           </Button>
         </>
       }

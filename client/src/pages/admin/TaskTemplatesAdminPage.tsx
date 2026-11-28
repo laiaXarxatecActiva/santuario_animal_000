@@ -28,6 +28,7 @@ import { Switch } from '../../components/Switch';
 import { CheckboxGroup } from '../../components/work/CheckboxGroup';
 import { useAdminAnimals } from '../../hooks/useAdmin';
 import { TEMPLATES_KEY, useQualifications, useTaskTemplates, useZones, WORK_KEY } from '../../hooks/useWork';
+import { hayCambios } from '../../utils/cambios';
 import { errorMessage } from '../../utils/apiErrors';
 import { todayInSanctuary } from '../../utils/format';
 import { erroresPorCampo } from '../../utils/erroresPorCampo';
@@ -257,6 +258,7 @@ function FormularioPlantilla({
   const cualificaciones = useQualifications();
   const animales = useAdminAnimals({ pageSize: 100, sort: 'name' });
   const [campos, setCampos] = useState<Campos>(() => iniciales(plantilla));
+  const [inicial] = useState(campos);
   const [errores, setErrores] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
 
@@ -298,13 +300,15 @@ function FormularioPlantilla({
       open
       title={plantilla ? t('work.templates.editTitle') : t('work.templates.new')}
       onClose={onClose}
+      dirty={hayCambios(inicial, campos) && !guardar.isPending}
+      primaryFirst
       footer={
         <>
-          <Button variant="outline" onClick={onClose}>
-            {t('admin.common.cancel')}
-          </Button>
           <Button type="submit" form={formId} disabled={guardar.isPending}>
             {guardar.isPending ? t('admin.common.saving') : t('admin.common.save')}
+          </Button>
+          <Button variant="outline" onClick={onClose}>
+            {t('admin.common.cancel')}
           </Button>
         </>
       }

@@ -258,6 +258,7 @@ function Cabecera({ animal, avisar }: { animal: AdminAnimalDto; avisar: (a: Avis
           name: animal.name,
         })}
         onClose={() => setArchivarComo(null)}
+        dirty={mensaje !== '' || fecha !== hoyLocal() || enMemoria}
         footer={
           <>
             <Button variant="outline" onClick={() => setArchivarComo(null)}>

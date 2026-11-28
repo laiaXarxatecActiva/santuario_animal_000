@@ -29,12 +29,14 @@ export function NewAnimalPage() {
       <h1>{t('admin.animals.new')}</h1>
       {error && <Alert type="error">{error}</Alert>}
       <AnimalForm
+        cancelTo="/admin/animals"
         submitLabel={t('admin.animal.create')}
         submittingLabel={t('admin.animal.creating')}
         pending={crear.isPending}
-        onSubmit={(datos, setFieldError) =>
+        onSubmit={(datos, { setError: setFieldError, permitirSalida }) =>
           crear.mutate(datos, {
             onSuccess: async (animal) => {
+              permitirSalida();
               queryClient.setQueryData(adminAnimalKey(animal.id), animal);
               await queryClient.invalidateQueries({ queryKey: [...ADMIN_KEY, 'animals', 'list'] });
               await navigate(`/admin/animals/${animal.id}`, {

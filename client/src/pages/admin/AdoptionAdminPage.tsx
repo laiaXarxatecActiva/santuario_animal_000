@@ -221,6 +221,7 @@ function VentanaMotivo({
       open
       title={t(`admin.adoptions.confirm.${accion}`)}
       onClose={onCerrar}
+      dirty={(motivo !== '' || devolver) && !enviando}
       footer={
         <>
           <Button variant="outline" data-autofocus onClick={onCerrar}>
@@ -311,13 +312,15 @@ function VentanaPago({
       open
       title={t('admin.payments.registerTitle')}
       onClose={onCerrar}
+      dirty={importe !== importeEditable(cuota.amount) && !registrar.isPending}
+      primaryFirst
       footer={
         <>
-          <Button variant="outline" data-autofocus onClick={onCerrar}>
-            {t('admin.adoptions.back')}
-          </Button>
           <Button disabled={registrar.isPending} onClick={enviar}>
             {t('admin.payments.register')}
+          </Button>
+          <Button variant="outline" data-autofocus onClick={onCerrar}>
+            {t('admin.adoptions.back')}
           </Button>
         </>
       }

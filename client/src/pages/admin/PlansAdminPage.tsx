@@ -21,7 +21,6 @@ import {
   type FieldErrors,
 } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { useBlocker } from 'react-router';
 import { adminApi } from '../../api/admin';
 import { ApiError } from '../../api/client';
 import { Alert } from '../../components/Alert';
@@ -30,6 +29,7 @@ import { Button } from '../../components/Button';
 import { Switch } from '../../components/Switch';
 import { TextAreaField, TextField } from '../../components/FormFields';
 import { Modal } from '../../components/Modal';
+import { useUnsavedChanges } from '../../hooks/useUnsavedChanges';
 import { ADMIN_PLANS_KEY, useAdminPlans } from '../../hooks/useAdmin';
 import { applyFieldErrors, errorMessage } from '../../utils/apiErrors';
 import { cambiarInterruptor, type AvisoPlan, type BorradorPlan } from '../../utils/planes';
@@ -214,16 +214,12 @@ function FormularioPlanes({
   });
 
   // Salir de la página con cambios sin guardar pide confirmación.
-  const bloqueo = useBlocker(
-    ({ currentLocation, nextLocation }) =>
-      isDirty && !guardar.isPending && currentLocation.pathname !== nextLocation.pathname,
-  );
-  useEffect(() => {
-    if (!isDirty) return;
-    const avisar = (evento: BeforeUnloadEvent) => evento.preventDefault();
-    window.addEventListener('beforeunload', avisar);
-    return () => window.removeEventListener('beforeunload', avisar);
-  }, [isDirty]);
+  const { ventana } = useUnsavedChanges(isDirty && !guardar.isPending, {
+    title: t('admin.plans.unsavedTitle'),
+    text: t('admin.plans.unsavedText'),
+    stay: t('admin.plans.unsavedStay'),
+    leave: t('admin.plans.unsavedLeave'),
+  });
 
   const interruptor = (indice: number, campo: 'isDefault' | 'isActive', valor: boolean) => {
     onCambio();
@@ -364,7 +360,11 @@ function FormularioPlanes({
           // Los avisos, fuera de las tarjetas: a la izquierda de los botones.
           <div className={planStyles.footer}>
             {avisos.length > 0 && <div className={planStyles.messages}>{avisos}</div>}
-            <div className={planStyles.actions}>
+            {/* «Guardar cambios» va primero en el código (tabulador), pero se ve a la derecha. */}
+            <div className={`${planStyles.actions} ${planStyles.primaryFirst}`}>
+              <Button type="submit" disabled={!isDirty || guardar.isPending}>
+                {guardar.isPending ? t('admin.common.saving') : t('admin.plans.saveAll')}
+              </Button>
               <Button
                 variant="outline"
                 disabled={!isDirty || guardar.isPending}
@@ -376,29 +376,12 @@ function FormularioPlanes({
               >
                 {t('admin.plans.discard')}
               </Button>
-              <Button type="submit" disabled={!isDirty || guardar.isPending}>
-                {guardar.isPending ? t('admin.common.saving') : t('admin.plans.saveAll')}
-              </Button>
             </div>
           </div>
         )}
       </div>
 
-      <Modal
-        open={bloqueo.state === 'blocked'}
-        title={t('admin.plans.unsavedTitle')}
-        onClose={() => bloqueo.reset?.()}
-        footer={
-          <>
-            <Button variant="outline" data-autofocus onClick={() => bloqueo.reset?.()}>
-              {t('admin.plans.unsavedStay')}
-            </Button>
-            <Button onClick={() => bloqueo.proceed?.()}>{t('admin.plans.unsavedLeave')}</Button>
-          </>
-        }
-      >
-        <p>{t('admin.plans.unsavedText')}</p>
-      </Modal>
+      {ventana}
     </form>
   );
 }
@@ -546,7 +529,7 @@ function NuevoPlan({ onClose, onSaved }: { onClose: () => void; onSaved: () => P
     register,
     handleSubmit,
     control,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = form;
 
   const crear = useMutation({
@@ -564,13 +547,15 @@ function NuevoPlan({ onClose, onSaved }: { onClose: () => void; onSaved: () => P
       open
       title={t('admin.plans.new')}
       onClose={onClose}
+      dirty={isDirty && !crear.isPending}
+      primaryFirst
       footer={
         <>
-          <Button variant="outline" onClick={onClose}>
-            {t('admin.common.cancel')}
-          </Button>
           <Button type="submit" form={formId} disabled={crear.isPending}>
             {crear.isPending ? t('admin.common.saving') : t('admin.common.save')}
+          </Button>
+          <Button variant="outline" onClick={onClose}>
+            {t('admin.common.cancel')}
           </Button>
         </>
       }

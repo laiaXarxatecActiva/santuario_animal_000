@@ -31,6 +31,7 @@ import { TaskBadges } from '../../components/work/TaskBadges';
 import { Resolucion } from '../../components/work/TaskCard';
 import { useAdminAnimals, useAdminUsers } from '../../hooks/useAdmin';
 import { useAdminTasks, useQualifications, useWorkSettings, useZones, WORK_KEY } from '../../hooks/useWork';
+import { hayCambios } from '../../utils/cambios';
 import { errorMessage } from '../../utils/apiErrors';
 import { formatShortDate, todayInSanctuary } from '../../utils/format';
 import { TimeField } from '../../components/TimeField';
@@ -295,6 +296,7 @@ function VentanaFormulario({
   id,
   titulo,
   pendiente,
+  dirty,
   error,
   onClose,
   onSubmit,
@@ -303,6 +305,8 @@ function VentanaFormulario({
   id: string;
   titulo: string;
   pendiente: boolean;
+  /** Hay algo escrito sin guardar: cerrar pregunta antes. */
+  dirty: boolean;
   error: string | null;
   onClose: () => void;
   onSubmit: () => void;
@@ -314,13 +318,15 @@ function VentanaFormulario({
       open
       title={titulo}
       onClose={onClose}
+      dirty={dirty && !pendiente}
+      primaryFirst
       footer={
         <>
-          <Button variant="outline" onClick={onClose}>
-            {t('admin.common.cancel')}
-          </Button>
           <Button type="submit" form={id} disabled={pendiente}>
             {pendiente ? t('admin.common.saving') : t('admin.common.save')}
+          </Button>
+          <Button variant="outline" onClick={onClose}>
+            {t('admin.common.cancel')}
           </Button>
         </>
       }
@@ -375,6 +381,7 @@ export function NuevaTarea({
     assignedTo: '',
     ...inicial,
   });
+  const [camposIniciales] = useState(campos);
   const [errores, setErrores] = useState<Errores>({});
   const [error, setError] = useState<string | null>(null);
   const cambiar = <K extends keyof typeof campos>(campo: K, valor: (typeof campos)[K]) =>
@@ -416,6 +423,7 @@ export function NuevaTarea({
       id="nueva-tarea"
       titulo={titulo ?? t('work.tasks.new')}
       pendiente={crear.isPending}
+      dirty={hayCambios(camposIniciales, campos)}
       error={error}
       onClose={onClose}
       onSubmit={enviar}
@@ -532,6 +540,7 @@ function Reasignar({ tarea, onClose, onSaved }: { tarea: TaskDto; onClose: () =>
       id="reasignar-tarea"
       titulo={t('work.tasks.reassignTitle', { title: tarea.title })}
       pendiente={guardar.isPending}
+      dirty={persona !== (tarea.assignedTo ? String(tarea.assignedTo.id) : '')}
       error={error}
       onClose={onClose}
       onSubmit={() => {
@@ -582,6 +591,7 @@ function Ajustes({ onClose, onSaved }: { onClose: () => void; onSaved: () => Pro
       id="ajustes-trabajo"
       titulo={t('work.settings.title')}
       pendiente={guardar.isPending}
+      dirty={margen !== null && margen !== String(ajustes.data?.lateMarginMinutes ?? '')}
       error={error}
       onClose={onClose}
       onSubmit={() => {

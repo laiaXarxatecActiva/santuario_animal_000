@@ -31,9 +31,10 @@ export function AnimalDataTab() {
       submitLabel={t('admin.animal.save')}
       submittingLabel={t('admin.animal.saving')}
       pending={guardar.isPending}
-      onSubmit={(datos, setFieldError) =>
+      onSubmit={(datos, { setError: setFieldError, guardado }) =>
         guardar.mutate(datos, {
           onSuccess: async (actualizado) => {
+            guardado();
             queryClient.setQueryData(adminAnimalKey(animal.id), actualizado);
             avisar({ type: 'success', message: t('admin.animal.saved') });
             await queryClient.invalidateQueries({ queryKey: [...ADMIN_KEY, 'animals', 'list'] });

@@ -16,10 +16,12 @@ import { ApiError } from '../../api/client';
 import { MediaUploader, validarPendientes, type PendingMedia } from '../../components/admin/MediaUploader';
 import { Alert } from '../../components/Alert';
 import { AnimalPhoto } from '../../components/AnimalPhoto';
-import { Button } from '../../components/Button';
+import { Button, ButtonLink } from '../../components/Button';
+import { SaveBar } from '../../components/admin/SaveBar';
 import { RadioGroup, SelectField, TextAreaField, TextField } from '../../components/FormFields';
 import iconStyles from '../../components/IconButton.module.css';
 import { ADMIN_KEY, useAdminUpdate, useAnimalsForUpdates } from '../../hooks/useAdmin';
+import { useUnsavedChanges } from '../../hooks/useUnsavedChanges';
 import { errorMessage } from '../../utils/apiErrors';
 import { flashState } from '../../utils/flash';
 import { parseId } from '../../utils/routeParams';
@@ -97,18 +99,24 @@ function Formulario({
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const animales = useAnimalsForUpdates();
-  const [valores, setValores] = useState<Valores>({
+  // Lo guardado (o, al publicar, el formulario vacío): «Descartar cambios» vuelve aquí.
+  const [inicial] = useState<Valores>(() => ({
     animalId: animalIdInicial,
     title: actualizacion?.title ?? '',
     body: actualizacion?.body ?? '',
     visibility: actualizacion?.visibility ?? 'adopters',
-  });
+  }));
+  const [valores, setValores] = useState<Valores>(inicial);
   const [errores, setErrores] = useState<Partial<Record<Campo, string>>>({});
   const [error, setError] = useState<{ message: string; items?: string[] } | null>(null);
   const [pendientes, setPendientes] = useState<PendingMedia[]>([]);
   const [quitadas, setQuitadas] = useState<number[]>([]);
   // CU-31 paso 4: el aviso irá a los adoptantes activos del animal elegido.
   const avisara = animales.data?.find((a) => String(a.id) === valores.animalId)?.activeAdopters ?? 0;
+  const hayCambios =
+    (Object.keys(inicial) as Campo[]).some((campo) => valores[campo] !== inicial[campo]) ||
+    pendientes.length > 0 ||
+    quitadas.length > 0;
   const fotos: AdminPhotoDto[] = (actualizacion?.photos ?? []).filter((f) => !quitadas.includes(f.id));
 
   const cambiar = (campo: Campo, valor: string) => {
@@ -120,6 +128,7 @@ function Formulario({
     mutationFn: (datos: FormData): Promise<AdminUpdateDto & { notifiedAdopters?: number }> =>
       actualizacion ? adminApi.updates.update(actualizacion.id, datos) : adminApi.updates.create(datos),
     onSuccess: async (respuesta) => {
+      permitirSalida();
       await queryClient.invalidateQueries({ queryKey: ADMIN_KEY });
       // CU-31 paso 5: cuántos adoptantes se han avisado (4a: ninguno, solo «publicada»).
       const avisados = respuesta.notifiedAdopters ?? 0;
@@ -142,6 +151,16 @@ function Formulario({
       else setError({ message: errorMessage(t, e) });
     },
   });
+
+  const { ventana, permitirSalida } = useUnsavedChanges(hayCambios && !guardar.isPending);
+
+  const descartar = () => {
+    setValores(inicial);
+    setPendientes([]);
+    setQuitadas([]);
+    setErrores({});
+    setError(null);
+  };
 
   const enviar = (e: FormEvent) => {
     e.preventDefault();
@@ -263,15 +282,27 @@ function Formulario({
       {!actualizacion && avisara > 0 && (
         <p className={pageStyles.muted}>{t('admin.updates.willNotify', { count: avisara })}</p>
       )}
-      <div>
-        <Button type="submit" disabled={guardar.isPending}>
+      {/* Siempre a la vista, pegada abajo (DESIGN_SYSTEM §8.9). */}
+      <SaveBar dirty={actualizacion !== undefined && hayCambios}>
+        <Button type="submit" disabled={guardar.isPending || (actualizacion !== undefined && !hayCambios)}>
           {guardar.isPending
             ? t('admin.common.saving')
             : actualizacion
               ? t('admin.updates.save')
               : t('admin.updates.publish')}
         </Button>
-      </div>
+        {actualizacion ? (
+          <Button variant="outline" disabled={!hayCambios || guardar.isPending} onClick={descartar}>
+            {t('admin.common.discard')}
+          </Button>
+        ) : (
+          // «Cancelar» cancela: vuelve al listado sin preguntar.
+          <ButtonLink variant="outline" to="/admin/updates" onClick={permitirSalida}>
+            {t('admin.common.cancel')}
+          </ButtonLink>
+        )}
+      </SaveBar>
+      {ventana}
     </form>
   );
 }

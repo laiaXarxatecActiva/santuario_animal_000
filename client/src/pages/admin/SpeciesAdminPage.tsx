@@ -216,13 +216,15 @@ function FormularioEspecie({
       open
       title={especie ? t('admin.species.editTitle') : t('admin.species.new')}
       onClose={onClose}
+      dirty={form.formState.isDirty && !guardar.isPending}
+      primaryFirst
       footer={
         <>
-          <Button variant="outline" onClick={onClose}>
-            {t('admin.common.cancel')}
-          </Button>
           <Button type="submit" form={formId} disabled={guardar.isPending}>
             {guardar.isPending ? t('admin.common.saving') : t('admin.common.save')}
+          </Button>
+          <Button variant="outline" onClick={onClose}>
+            {t('admin.common.cancel')}
           </Button>
         </>
       }
