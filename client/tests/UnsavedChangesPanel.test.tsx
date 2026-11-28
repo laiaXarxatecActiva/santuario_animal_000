@@ -79,16 +79,15 @@ describe('CU-28 Datos del animal: descartar y aviso al salir', () => {
 });
 
 describe('CU-28 Nuevo animal: «Cancelar» y aviso al salir', () => {
-  it('«Cancelar» vuelve al listado; con algo escrito, avisa antes', async () => {
+  it('con algo escrito, salir por las migas avisa; «Cancelar» cancela sin preguntar', async () => {
     apiAnimal();
     const { router } = renderRoute('/admin/animals/new');
     await userEvent.type(await screen.findByLabelText('Nombre'), 'Nube');
     expect(boton('Crear animal')).toBeEnabled();
-    await userEvent.click(within(barra()).getByRole('link', { name: 'Cancelar' }));
+    await userEvent.click(within(migas()).getByRole('link', { name: 'Animales' }));
     await seguirEditando();
     expect(router.state.location.pathname).toBe('/admin/animals/new');
 
-    await userEvent.clear(screen.getByLabelText('Nombre'));
     await userEvent.click(within(barra()).getByRole('link', { name: 'Cancelar' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/admin/animals'));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -172,11 +171,11 @@ describe('CU-31 Nueva actualización: «Cancelar» y aviso al salir', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
-  it('con un título escrito, «Cancelar» pregunta', async () => {
+  it('con un título escrito, salir por las migas pregunta', async () => {
     apiActualizaciones();
     const { router } = renderRoute('/admin/updates/new');
     await userEvent.type(await screen.findByLabelText('Título'), 'Paseo');
-    await userEvent.click(within(barra()).getByRole('link', { name: 'Cancelar' }));
+    await userEvent.click(within(migas()).getByRole('link', { name: 'Actualizaciones' }));
     await seguirEditando();
     expect(router.state.location.pathname).toBe('/admin/updates/new');
   });
@@ -232,7 +231,7 @@ describe('CU-36, CU-37, CU-39 Altas del panel: «Cancelar» y aviso al salir', (
     const { router } = renderRoute('/admin/users/new');
     await userEvent.type(await screen.findByLabelText('Nombre'), 'Rosa');
     expect(boton('Crear cuenta')).toBeEnabled();
-    await userEvent.click(within(barra()).getByRole('link', { name: 'Cancelar' }));
+    await userEvent.click(within(migas()).getByRole('link', { name: 'Usuarios' }));
     await userEvent.click(within(await ventana()).getByRole('button', { name: 'Salir sin guardar' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/admin/users'));
   });
@@ -250,7 +249,7 @@ describe('CU-36, CU-37, CU-39 Altas del panel: «Cancelar» y aviso al salir', (
     await userEvent.type(screen.getByLabelText('Buscar adoptante por nombre o email'), 'lucia');
     const opciones = await screen.findByRole('group', { name: 'Adoptante' });
     await userEvent.click(within(opciones).getByRole('radio', { name: /Lucía Martínez Navarro/ }));
-    await userEvent.click(within(barra()).getByRole('link', { name: 'Cancelar' }));
+    await userEvent.click(within(migas()).getByRole('link', { name: 'Adopciones' }));
     await seguirEditando();
     expect(router.state.location.pathname).toBe('/admin/adoptions/new');
   });
@@ -262,17 +261,30 @@ describe('CU-36, CU-37, CU-39 Altas del panel: «Cancelar» y aviso al salir', (
     });
     const { router } = renderRoute('/admin/donations/new');
     await userEvent.type(await screen.findByLabelText('Importe (€)'), '10');
-    await userEvent.click(within(barra()).getByRole('link', { name: 'Cancelar' }));
+    await userEvent.click(within(migas()).getByRole('link', { name: 'Donaciones' }));
     await seguirEditando();
     await userEvent.clear(screen.getByLabelText('Importe (€)'));
-    await userEvent.click(within(barra()).getByRole('link', { name: 'Cancelar' }));
+    await userEvent.click(within(migas()).getByRole('link', { name: 'Donaciones' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/admin/donations'));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
+
+  it('con el teclado, desde el último campo se llega antes al botón de crear que a «Cancelar»', async () => {
+    mockApi({
+      '/api/auth/me': { body: { user: admin() } },
+      '/api/admin/donations': { body: { ...listaVacia, totalCollected: '0.00' } },
+    });
+    renderRoute('/admin/donations/new');
+    await userEvent.click(await screen.findByLabelText('Mensaje (opcional)'));
+    await userEvent.tab();
+    expect(boton('Registrar donación')).toHaveFocus();
+    await userEvent.tab();
+    expect(within(barra()).getByRole('link', { name: 'Cancelar' })).toHaveFocus();
+  });
 });
 
-describe('Ventanas del panel: cerrar con algo escrito pregunta dentro de la ventana', () => {
-  it('CU-52 Nueva zona: con un nombre escrito, «Cancelar» pregunta; sin nada, se cierra', async () => {
+describe('Ventanas del panel: «Cancelar» cancela; ✕ y Esc con algo escrito preguntan', () => {
+  it('CU-52 Nueva zona: con un nombre escrito, ✕ pregunta y «Cancelar» cierra sin preguntar', async () => {
     mockApi({
       '/api/auth/me': { body: { user: admin() } },
       '/api/admin/zones': { body: { data: zonas } },
@@ -287,16 +299,21 @@ describe('Ventanas del panel: cerrar con algo escrito pregunta dentro de la vent
     await userEvent.click(screen.getByRole('button', { name: 'Nueva zona' }));
     dialogo = screen.getByRole('dialog', { name: 'Nueva zona' });
     await userEvent.type(within(dialogo).getByLabelText('Nombre'), 'Cuarentena');
-    await userEvent.click(within(dialogo).getByRole('button', { name: 'Cancelar' }));
+    await userEvent.click(within(dialogo).getByRole('button', { name: 'Cerrar' }));
     expect(within(dialogo).getByText('Tienes cambios sin guardar')).toBeInTheDocument();
     await userEvent.click(within(dialogo).getByRole('button', { name: 'Seguir editando' }));
     expect(within(dialogo).getByLabelText('Nombre')).toHaveValue('Cuarentena');
-    await userEvent.click(within(dialogo).getByRole('button', { name: 'Cerrar' }));
-    await userEvent.click(within(dialogo).getByRole('button', { name: 'Salir sin guardar' }));
+    // Con el teclado, desde el último campo se llega antes a «Guardar» que a «Cancelar».
+    await userEvent.click(within(dialogo).getByRole('switch', { name: 'Activa' }));
+    await userEvent.tab();
+    expect(within(dialogo).getByRole('button', { name: 'Guardar' })).toHaveFocus();
+    await userEvent.tab();
+    expect(within(dialogo).getByRole('button', { name: 'Cancelar' })).toHaveFocus();
+    await userEvent.click(within(dialogo).getByRole('button', { name: 'Cancelar' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
-  it('CU-37 A1: con el motivo escrito, cerrar la confirmación pregunta', async () => {
+  it('CU-37 A1: con el motivo escrito, ✕ pregunta; «Volver» cierra sin preguntar', async () => {
     mockApi({
       '/api/auth/me': { body: { user: admin() } },
       '/api/admin/adoptions/4': { body: adminAdoptionDetail() },
@@ -305,13 +322,14 @@ describe('Ventanas del panel: cerrar con algo escrito pregunta dentro de la vent
     await userEvent.click(await screen.findByRole('button', { name: 'Pausar' }));
     const dialogo = await screen.findByRole('dialog', { name: '¿Pausar la adopción?' });
     await userEvent.type(within(dialogo).getByLabelText('Motivo (nota interna)'), 'Lo pidió.');
-    await userEvent.click(within(dialogo).getByRole('button', { name: 'Volver' }));
+    await userEvent.click(within(dialogo).getByRole('button', { name: 'Cerrar' }));
     expect(within(dialogo).getByText('Tienes cambios sin guardar')).toBeInTheDocument();
-    await userEvent.click(within(dialogo).getByRole('button', { name: 'Salir sin guardar' }));
+    await userEvent.click(within(dialogo).getByRole('button', { name: 'Seguir editando' }));
+    await userEvent.click(within(dialogo).getByRole('button', { name: 'Volver' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
-  it('CU-27 Accesos rápidos: con algo marcado o desmarcado, «Cancelar» pregunta', async () => {
+  it('CU-27 Accesos rápidos: con algo marcado o desmarcado, ✕ pregunta y «Cancelar» no', async () => {
     mockApi({ '/api/auth/me': { body: { user: caretaker() } }, '/api/admin/dashboard': { body: dashboard() } });
     renderRoute('/admin');
     const seccion = await screen.findByRole('region', { name: 'Accesos rápidos' });
@@ -320,14 +338,17 @@ describe('Ventanas del panel: cerrar con algo escrito pregunta dentro de la vent
     await userEvent.click(within(dialogo).getByRole('checkbox', { name: 'Mi día' }));
     await userEvent.click(within(dialogo).getByRole('checkbox', { name: 'Mi día' }));
     // Volver a dejarlo como estaba no es un cambio.
-    await userEvent.click(within(dialogo).getByRole('button', { name: 'Cancelar' }));
+    await userEvent.click(within(dialogo).getByRole('button', { name: 'Cerrar' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 
     await userEvent.click(within(seccion).getByRole('button', { name: 'Personalizar' }));
     const otra = screen.getByRole('dialog', { name: 'Personalizar accesos rápidos' });
     await userEvent.click(within(otra).getByRole('checkbox', { name: 'Mi día' }));
-    await userEvent.click(within(otra).getByRole('button', { name: 'Cancelar' }));
+    await userEvent.click(within(otra).getByRole('button', { name: 'Cerrar' }));
     expect(within(otra).getByText('Tienes cambios sin guardar')).toBeInTheDocument();
+    await userEvent.click(within(otra).getByRole('button', { name: 'Seguir editando' }));
+    await userEvent.click(within(otra).getByRole('button', { name: 'Cancelar' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 });
 
@@ -358,7 +379,7 @@ describe('CU-35 A1, CU-53 Ficha del trabajador: aviso al salir', () => {
 });
 
 describe('CU-37 Nueva adopción: lo escrito en el buscador cuenta', () => {
-  it('con algo escrito en el buscador de adoptante, «Cancelar» pregunta', async () => {
+  it('con algo escrito en el buscador de adoptante, salir por las migas pregunta', async () => {
     mockApi({
       '/api/auth/me': { body: { user: admin() } },
       '/api/admin/animals': { body: listaVacia },
@@ -368,7 +389,7 @@ describe('CU-37 Nueva adopción: lo escrito en el buscador cuenta', () => {
     });
     const { router } = renderRoute('/admin/adoptions/new');
     await userEvent.type(await screen.findByLabelText('Buscar adoptante por nombre o email'), 'luc');
-    await userEvent.click(within(barra()).getByRole('link', { name: 'Cancelar' }));
+    await userEvent.click(within(migas()).getByRole('link', { name: 'Adopciones' }));
     await seguirEditando();
     expect(router.state.location.pathname).toBe('/admin/adoptions/new');
   });

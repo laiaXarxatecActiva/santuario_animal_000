@@ -422,16 +422,17 @@ function VentanaAsignar({
       title={t('work.shifts.assignTitle', { shift: hueco.shift.name })}
       onClose={onClose}
       dirty={(persona !== '' || hayCambios(zonasIniciales, zonasElegidas)) && !guardar.isPending}
-      footer={(pedirCierre) => (
+      primaryFirst
+      footer={
         <>
-          <Button variant="outline" onClick={pedirCierre}>
-            {t('admin.common.cancel')}
-          </Button>
           <Button type="submit" form={formId} disabled={guardar.isPending}>
             {guardar.isPending ? t('admin.common.saving') : t('work.shifts.assign')}
           </Button>
+          <Button variant="outline" onClick={onClose}>
+            {t('admin.common.cancel')}
+          </Button>
         </>
-      )}
+      }
     >
       <form
         id={formId}

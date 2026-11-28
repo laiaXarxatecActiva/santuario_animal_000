@@ -69,16 +69,17 @@ export function IncidentFormModal({
       title={t('work.incidents.report')}
       onClose={onClose}
       dirty={(hayCambios(inicial, campos) || fotos.length > 0) && !enviar.isPending}
-      footer={(pedirCierre) => (
+      primaryFirst
+      footer={
         <>
-          <Button variant="outline" onClick={pedirCierre}>
-            {t('admin.common.cancel')}
-          </Button>
           <Button type="submit" form={formId} disabled={enviar.isPending}>
             {enviar.isPending ? t('work.incidents.sending') : t('work.incidents.send')}
           </Button>
+          <Button variant="outline" onClick={onClose}>
+            {t('admin.common.cancel')}
+          </Button>
         </>
-      )}
+      }
     >
       <form
         id={formId}

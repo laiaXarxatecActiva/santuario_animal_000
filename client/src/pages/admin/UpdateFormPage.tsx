@@ -284,15 +284,6 @@ function Formulario({
       )}
       {/* Siempre a la vista, pegada abajo (DESIGN_SYSTEM §8.9). */}
       <SaveBar dirty={actualizacion !== undefined && hayCambios}>
-        {actualizacion ? (
-          <Button variant="outline" disabled={!hayCambios || guardar.isPending} onClick={descartar}>
-            {t('admin.common.discard')}
-          </Button>
-        ) : (
-          <ButtonLink variant="outline" to="/admin/updates">
-            {t('admin.common.cancel')}
-          </ButtonLink>
-        )}
         <Button type="submit" disabled={guardar.isPending || (actualizacion !== undefined && !hayCambios)}>
           {guardar.isPending
             ? t('admin.common.saving')
@@ -300,6 +291,16 @@ function Formulario({
               ? t('admin.updates.save')
               : t('admin.updates.publish')}
         </Button>
+        {actualizacion ? (
+          <Button variant="outline" disabled={!hayCambios || guardar.isPending} onClick={descartar}>
+            {t('admin.common.discard')}
+          </Button>
+        ) : (
+          // «Cancelar» cancela: vuelve al listado sin preguntar.
+          <ButtonLink variant="outline" to="/admin/updates" onClick={permitirSalida}>
+            {t('admin.common.cancel')}
+          </ButtonLink>
+        )}
       </SaveBar>
       {ventana}
     </form>

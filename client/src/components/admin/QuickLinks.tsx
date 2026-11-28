@@ -113,19 +113,20 @@ function Personalizar({
       title={t('admin.dashboard.quickLinksDialogTitle')}
       onClose={onClose}
       dirty={hayCambios([...elegidos].sort(), [...marcados].sort())}
-      footer={(pedirCierre) => (
+      primaryFirst
+      footer={
         <>
-          <Button variant="ghost" onClick={() => setMarcados(new Set(accesosDeSerie(role)))}>
-            {t('admin.dashboard.quickLinksReset')}
-          </Button>
-          <Button variant="outline" onClick={pedirCierre}>
-            {t('common.cancel')}
-          </Button>
           <Button type="submit" form={formId}>
             {t('admin.dashboard.quickLinksSave')}
           </Button>
+          <Button variant="outline" onClick={onClose}>
+            {t('common.cancel')}
+          </Button>
+          <Button variant="ghost" onClick={() => setMarcados(new Set(accesosDeSerie(role)))}>
+            {t('admin.dashboard.quickLinksReset')}
+          </Button>
         </>
-      )}
+      }
     >
       <form
         id={formId}

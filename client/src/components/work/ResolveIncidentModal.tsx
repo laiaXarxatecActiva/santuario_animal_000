@@ -43,16 +43,17 @@ export function ResolveIncidentModal({
       title={t('work.incidents.resolveTitle')}
       onClose={onClose}
       dirty={nota !== '' && !guardar.isPending}
-      footer={(pedirCierre) => (
+      primaryFirst
+      footer={
         <>
-          <Button variant="outline" onClick={pedirCierre}>
-            {t('admin.common.cancel')}
-          </Button>
           <Button type="submit" form={formId} disabled={guardar.isPending}>
             {guardar.isPending ? t('admin.common.saving') : t('work.incidents.resolveSubmit')}
           </Button>
+          <Button variant="outline" onClick={onClose}>
+            {t('admin.common.cancel')}
+          </Button>
         </>
-      )}
+      }
     >
       <form
         id={formId}

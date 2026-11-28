@@ -182,11 +182,11 @@ function Formulario({ inicial }: { inicial: AlertSettingsDto }) {
       </fieldset>
       {/* Siempre a la vista, pegada abajo (DESIGN_SYSTEM §8.9). */}
       <SaveBar dirty={hayCambios}>
-        <Button variant="outline" disabled={!hayCambios || guardar.isPending} onClick={descartar}>
-          {t('admin.common.discard')}
-        </Button>
         <Button type="submit" disabled={!hayCambios || guardar.isPending}>
           {guardar.isPending ? t('admin.common.saving') : t('admin.common.save')}
+        </Button>
+        <Button variant="outline" disabled={!hayCambios || guardar.isPending} onClick={descartar}>
+          {t('admin.common.discard')}
         </Button>
       </SaveBar>
       {ventana}

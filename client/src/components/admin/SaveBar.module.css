@@ -29,9 +29,14 @@
   font-weight: 600;
 }
 
-/* En móvil, los botones ocupan el ancho, uno al lado del otro. */
+/*
+ * En móvil, los botones ocupan el ancho, uno al lado del otro. En el código va primero
+ * la acción principal (con el tabulador se llega antes a «Guardar» que a «Cancelar»),
+ * pero se ve a la derecha.
+ */
 .actions {
   display: flex;
+  flex-direction: row-reverse;
   gap: var(--space-2);
 }
 
@@ -51,6 +56,7 @@
 
   .actions {
     flex-shrink: 0;
+    justify-content: flex-start;
     margin-left: auto;
   }
 

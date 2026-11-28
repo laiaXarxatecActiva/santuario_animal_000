@@ -377,16 +377,16 @@ function VentanaCerrarSesiones({
       title={t('admin.users.confirmLogoutAll', { name: nombre })}
       onClose={onCerrar}
       dirty={motivo !== '' && !enviando}
-      footer={(pedirCierre) => (
+      footer={
         <>
-          <Button variant="outline" data-autofocus onClick={pedirCierre}>
+          <Button variant="outline" data-autofocus onClick={onCerrar}>
             {t('admin.common.cancel')}
           </Button>
           <Button disabled={enviando} onClick={confirmar}>
             {t('admin.users.logoutAllConfirm')}
           </Button>
         </>
-      )}
+      }
     >
       <p>{t('admin.users.logoutAllExplain')}</p>
       {propia && <p>{t('admin.users.logoutAllSelf')}</p>}
@@ -451,9 +451,9 @@ function VentanaEliminar({
       title={t('admin.users.confirmDelete', { name: nombre })}
       onClose={onCerrar}
       dirty={motivo !== '' && !enviando}
-      footer={(pedirCierre) => (
+      footer={
         <>
-          <Button variant="outline" data-autofocus onClick={pedirCierre}>
+          <Button variant="outline" data-autofocus onClick={onCerrar}>
             {t('admin.common.cancel')}
           </Button>
           {datos.data && conDatos && puedeAnonimizar && (
@@ -467,7 +467,7 @@ function VentanaEliminar({
             </Button>
           )}
         </>
-      )}
+      }
     >
       {datos.isError ? (
         <p>{errorMessage(t, datos.error)}</p>
@@ -520,16 +520,16 @@ function VentanaAnonimizar({
       title={t('admin.users.confirmAnonymize', { name: nombre })}
       onClose={onCerrar}
       dirty={motivo !== '' && !enviando}
-      footer={(pedirCierre) => (
+      footer={
         <>
-          <Button variant="outline" data-autofocus onClick={pedirCierre}>
+          <Button variant="outline" data-autofocus onClick={onCerrar}>
             {t('admin.common.cancel')}
           </Button>
           <Button variant="danger" disabled={enviando} onClick={() => onConfirmar(motivo.trim())}>
             {t('admin.users.anonymizeConfirm')}
           </Button>
         </>
-      )}
+      }
     >
       {/* Se conservan los pagos, pero los datos personales no se recuperan: advertencia amarilla. */}
       <Alert type="warning">{t('admin.users.anonymizeExplain')}</Alert>

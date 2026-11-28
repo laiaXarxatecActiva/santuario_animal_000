@@ -110,12 +110,12 @@ export function NewWorkerPage() {
         <p className={styles.count}>{t('admin.users.invitationHelp')}</p>
         {/* Siempre a la vista, pegada abajo (DESIGN_SYSTEM §8.9). */}
         <SaveBar>
-          <ButtonLink variant="outline" to="/admin/users">
-            {t('admin.common.cancel')}
-          </ButtonLink>
           <Button type="submit" disabled={crear.isPending}>
             {crear.isPending ? t('admin.common.saving') : t('admin.users.create')}
           </Button>
+          <ButtonLink variant="outline" to="/admin/users" onClick={permitirSalida}>
+            {t('admin.common.cancel')}
+          </ButtonLink>
         </SaveBar>
         {ventana}
       </form>

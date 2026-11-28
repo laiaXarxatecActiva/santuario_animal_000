@@ -9,7 +9,10 @@ interface SaveBarProps {
   dirty?: boolean;
   /** Avisos (por ejemplo, el error al guardar), a la izquierda de los botones. */
   messages?: ReactNode;
-  /** Los botones: [Descartar cambios] [■ Guardar cambios] o [Cancelar] [■ Crear…]. */
+  /**
+   * Los botones, con la acción principal la primera: [■ Guardar cambios] [Descartar cambios]
+   * o [■ Crear…] [Cancelar]. Se ven al revés: la principal a la derecha.
+   */
   children: ReactNode;
 }
 

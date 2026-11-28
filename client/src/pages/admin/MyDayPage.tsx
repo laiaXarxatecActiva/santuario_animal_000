@@ -296,16 +296,17 @@ function VentanaCompletar({
       title={tarea.title}
       onClose={onClose}
       dirty={(observaciones !== '' || hayCambios(ingestasIniciales, ingestas)) && !pendiente}
-      footer={(pedirCierre) => (
+      primaryFirst
+      footer={
         <>
-          <Button variant="outline" onClick={pedirCierre}>
-            {t('admin.common.cancel')}
-          </Button>
           <Button type="submit" form={formId} disabled={pendiente}>
             {pendiente ? t('admin.common.saving') : t('work.myDay.completeSubmit')}
           </Button>
+          <Button variant="outline" onClick={onClose}>
+            {t('admin.common.cancel')}
+          </Button>
         </>
-      )}
+      }
     >
       <form
         id={formId}
@@ -374,16 +375,17 @@ function VentanaNoRealizada({
       title={tarea.title}
       onClose={onClose}
       dirty={motivo !== '' && !pendiente}
-      footer={(pedirCierre) => (
+      primaryFirst
+      footer={
         <>
-          <Button variant="outline" onClick={pedirCierre}>
-            {t('admin.common.cancel')}
-          </Button>
           <Button type="submit" form={formId} disabled={pendiente}>
             {pendiente ? t('admin.common.saving') : t('admin.common.save')}
           </Button>
+          <Button variant="outline" onClick={onClose}>
+            {t('admin.common.cancel')}
+          </Button>
         </>
-      )}
+      }
     >
       <form
         id={formId}

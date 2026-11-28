@@ -200,18 +200,19 @@ export function AnimalForm({ animal, cancelTo, submitLabel, submittingLabel, pen
       </fieldset>
       {/* Siempre a la vista, pegada abajo (DESIGN_SYSTEM §8.9). */}
       <SaveBar dirty={animal !== undefined && isDirty}>
+        <Button type="submit" disabled={pending || (animal !== undefined && !isDirty)}>
+          {pending ? submittingLabel : submitLabel}
+        </Button>
         {animal ? (
           <Button variant="outline" disabled={!isDirty || pending} onClick={() => reset()}>
             {t('admin.common.discard')}
           </Button>
         ) : (
-          <ButtonLink variant="outline" to={cancelTo ?? '/admin/animals'}>
+          // «Cancelar» cancela: vuelve al listado sin preguntar.
+          <ButtonLink variant="outline" to={cancelTo ?? '/admin/animals'} onClick={permitirSalida}>
             {t('admin.common.cancel')}
           </ButtonLink>
         )}
-        <Button type="submit" disabled={pending || (animal !== undefined && !isDirty)}>
-          {pending ? submittingLabel : submitLabel}
-        </Button>
       </SaveBar>
       {ventana}
     </form>

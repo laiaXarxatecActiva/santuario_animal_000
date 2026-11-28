@@ -112,12 +112,12 @@ export function NewAdoptionPage() {
         <p className={styles.count}>{t('admin.adoptions.newHelp')}</p>
         {/* Siempre a la vista, pegada abajo (DESIGN_SYSTEM §8.9). */}
         <SaveBar>
-          <ButtonLink variant="outline" to="/admin/adoptions">
-            {t('admin.common.cancel')}
-          </ButtonLink>
           <Button type="submit" disabled={crear.isPending}>
             {crear.isPending ? t('admin.common.saving') : t('admin.adoptions.create')}
           </Button>
+          <ButtonLink variant="outline" to="/admin/adoptions" onClick={permitirSalida}>
+            {t('admin.common.cancel')}
+          </ButtonLink>
         </SaveBar>
         {ventana}
       </form>

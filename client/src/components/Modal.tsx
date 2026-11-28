@@ -16,20 +16,35 @@ interface ModalProps {
   /** `false` mientras no se puede cerrar (por ejemplo, durante un pago en curso). */
   closable?: boolean;
   /**
-   * Hay algo escrito sin guardar: cerrarla (✕, Esc o el `pedirCierre` del pie) pregunta
-   * antes, dentro de la misma ventana, con [Salir sin guardar] [■ Seguir editando].
+   * Hay algo escrito sin guardar: cerrarla con ✕ o Esc pregunta antes, dentro de la
+   * misma ventana, con [Salir sin guardar] [■ Seguir editando]. «Cancelar» (del pie)
+   * cancela sin preguntar.
    */
   dirty?: boolean;
+  /**
+   * Los botones del pie van con la acción principal la primera (así, con el tabulador,
+   * desde el último campo se llega antes a «Guardar» que a «Cancelar»), pero se ven en
+   * el orden de siempre: «Cancelar» a la izquierda y «Guardar» a la derecha (arriba en móvil).
+   */
+  primaryFirst?: boolean;
   children: ReactNode;
-  /** Botones del pie. Como función, recibe `pedirCierre` para el botón «Cancelar». */
-  footer?: ReactNode | ((pedirCierre: () => void) => ReactNode);
+  /** Botones del pie. */
+  footer?: ReactNode;
 }
 
 export function Modal({ open, ...props }: ModalProps) {
   return open ? <Ventana {...props} /> : null;
 }
 
-function Ventana({ title, onClose, closable = true, dirty = false, children, footer }: Omit<ModalProps, 'open'>) {
+function Ventana({
+  title,
+  onClose,
+  closable = true,
+  dirty = false,
+  primaryFirst = false,
+  children,
+  footer,
+}: Omit<ModalProps, 'open'>) {
   const { t } = useTranslation();
   const ref = useRef<HTMLDialogElement>(null);
   const seguirRef = useRef<HTMLButtonElement>(null);
@@ -55,8 +70,6 @@ function Ventana({ title, onClose, closable = true, dirty = false, children, foo
     if (dirty) setConfirmando(true);
     else onClose();
   };
-
-  const pie = typeof footer === 'function' ? footer(pedirCierre) : footer;
 
   return (
     <dialog
@@ -103,9 +116,9 @@ function Ventana({ title, onClose, closable = true, dirty = false, children, foo
           </div>
         </div>
       ) : (
-        pie && (
+        footer && (
           <div className={styles.footer} data-modal-footer>
-            <div className={styles.actions}>{pie}</div>
+            <div className={`${styles.actions} ${primaryFirst ? styles.primaryFirst : ''}`}>{footer}</div>
           </div>
         )
       )}

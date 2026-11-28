@@ -110,12 +110,12 @@ export function NewDonationPage() {
         />
         {/* Siempre a la vista, pegada abajo (DESIGN_SYSTEM §8.9). */}
         <SaveBar>
-          <ButtonLink variant="outline" to="/admin/donations">
-            {t('admin.common.cancel')}
-          </ButtonLink>
           <Button type="submit" disabled={crear.isPending}>
             {crear.isPending ? t('admin.common.saving') : t('admin.donations.new')}
           </Button>
+          <ButtonLink variant="outline" to="/admin/donations" onClick={permitirSalida}>
+            {t('admin.common.cancel')}
+          </ButtonLink>
         </SaveBar>
         {ventana}
       </form>

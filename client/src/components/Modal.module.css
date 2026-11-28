@@ -68,6 +68,11 @@
   width: 100%;
 }
 
+/* La principal la primera en el código (tabulador), pero arriba en móvil y a la derecha en escritorio. */
+.actions.primaryFirst {
+  flex-direction: column;
+}
+
 /* Cerrar con cambios sin guardar: el aviso sustituye a los botones del pie. */
 .confirm {
   display: flex;
@@ -100,5 +105,10 @@
 
   .actions > * {
     width: auto;
+  }
+
+  .actions.primaryFirst {
+    flex-direction: row-reverse;
+    justify-content: flex-start;
   }
 }

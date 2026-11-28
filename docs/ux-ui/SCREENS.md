@@ -736,11 +736,11 @@ Formulario de una columna (máximo 720 px):
 4. Fotos y vídeos (misma zona de subida, con el texto alternativo de cada uno).
 5. Visibilidad: (•) Solo adoptantes ( ) Pública.
 
-Debajo, la línea informativa «Se avisará a 2 adoptantes» y la barra de guardar del panel (DESIGN_SYSTEM §8.9) con [Cancelar] (vuelve al listado) [■ Publicar]; salir con algo escrito abre «⚠ Tienes cambios sin guardar» (el animal que llega elegido no cuenta). Al editarla (`/admin/updates/:id`, CU-32), [Descartar cambios] [■ Guardar cambios], desactivados sin cambios. Tras publicar: aviso `success` «Actualización publicada y 2 adoptantes avisados.» (sin adoptantes activos, solo «Actualización publicada.»).
+Debajo, la línea informativa «Se avisará a 2 adoptantes» y la barra de guardar del panel (DESIGN_SYSTEM §8.9) con [Cancelar] (vuelve al listado sin preguntar) [■ Publicar]; salir de otra forma con algo escrito abre «⚠ Tienes cambios sin guardar» (el animal que llega elegido no cuenta). Al editarla (`/admin/updates/:id`, CU-32), [Descartar cambios] [■ Guardar cambios], desactivados sin cambios. Tras publicar: aviso `success` «Actualización publicada y 2 adoptantes avisados.» (sin adoptantes activos, solo «Actualización publicada.»).
 
 ### 5.6 Otras pantallas del panel
 
-En todo el panel, las ventanas con campos (crear o editar zonas, especies, plantillas, turnos, ausencias, tareas, dieta, visitas, medicación, historial veterinario, fotos, incidencias, notas de relevo, nuevo plan, accesos rápidos, y las confirmaciones con «Motivo») preguntan dentro de la misma ventana antes de cerrarse con algo escrito (DESIGN_SYSTEM §8.4), y sus botones están siempre a la vista.
+En todo el panel, las ventanas con campos (crear o editar zonas, especies, plantillas, turnos, ausencias, tareas, dieta, visitas, medicación, historial veterinario, fotos, incidencias, notas de relevo, nuevo plan, accesos rápidos, y las confirmaciones con «Motivo») preguntan dentro de la misma ventana antes de cerrarse con ✕ o Esc si hay algo escrito («Cancelar» cierra sin preguntar; DESIGN_SYSTEM §8.4), y sus botones están siempre a la vista. En los formularios, con el tabulador se llega antes a «Guardar» que a «Cancelar».
 
 | Pantalla | Descripción |
 | --- | --- |

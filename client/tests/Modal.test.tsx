@@ -56,15 +56,16 @@ function ConCambios({ onClose }: { onClose: () => void }) {
       open
       title="Nueva zona"
       dirty={texto !== ''}
+      primaryFirst
       onClose={onClose}
-      footer={(pedirCierre) => (
+      footer={
         <>
-          <button type="button" onClick={pedirCierre}>
+          <button type="submit">Guardar</button>
+          <button type="button" onClick={onClose}>
             Cancelar
           </button>
-          <button type="button">Guardar</button>
         </>
-      )}
+      }
     >
       <label>
         Nombre
@@ -84,6 +85,15 @@ describe('CU-52 y demás formularios del panel: cerrar una ventana con cambios s
     expect(contenido?.contains(pie as Node)).toBe(false);
   });
 
+  it('con el teclado, desde el último campo se llega antes a «Guardar» que a «Cancelar»', async () => {
+    render(<ConCambios onClose={() => {}} />);
+    await userEvent.click(screen.getByLabelText('Nombre'));
+    await userEvent.tab();
+    expect(screen.getByRole('button', { name: 'Guardar' })).toHaveFocus();
+    await userEvent.tab();
+    expect(screen.getByRole('button', { name: 'Cancelar' })).toHaveFocus();
+  });
+
   it('sin cambios, «Cancelar», ✕ y Esc la cierran sin preguntar', async () => {
     const onClose = vi.fn();
     render(<ConCambios onClose={onClose} />);
@@ -93,11 +103,20 @@ describe('CU-52 y demás formularios del panel: cerrar una ventana con cambios s
     expect(onClose).toHaveBeenCalledTimes(3);
   });
 
-  it('con cambios, «Cancelar» pregunta dentro de la ventana; «Seguir editando» conserva lo escrito', async () => {
+  it('con cambios, «Cancelar» cancela: cierra sin preguntar', async () => {
     const onClose = vi.fn();
     render(<ConCambios onClose={onClose} />);
     await userEvent.type(screen.getByLabelText('Nombre'), 'Voladero');
     await userEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
+    expect(onClose).toHaveBeenCalledOnce();
+    expect(screen.queryByText('Tienes cambios sin guardar')).not.toBeInTheDocument();
+  });
+
+  it('con cambios, ✕ pregunta dentro de la ventana; «Seguir editando» conserva lo escrito', async () => {
+    const onClose = vi.fn();
+    render(<ConCambios onClose={onClose} />);
+    await userEvent.type(screen.getByLabelText('Nombre'), 'Voladero');
+    await userEvent.click(screen.getByRole('button', { name: 'Cerrar' }));
     expect(onClose).not.toHaveBeenCalled();
     const dialogo = screen.getByRole('dialog', { name: 'Nueva zona' });
     expect(within(dialogo).getByText('Tienes cambios sin guardar')).toBeInTheDocument();
@@ -113,13 +132,10 @@ describe('CU-52 y demás formularios del panel: cerrar una ventana con cambios s
     expect(onClose).not.toHaveBeenCalled();
   });
 
-  it('con cambios, ✕ y Esc también preguntan, y «Salir sin guardar» la cierra', async () => {
+  it('con cambios, Esc también pregunta, y «Salir sin guardar» la cierra', async () => {
     const onClose = vi.fn();
     render(<ConCambios onClose={onClose} />);
     await userEvent.type(screen.getByLabelText('Nombre'), 'Voladero');
-    await userEvent.click(screen.getByRole('button', { name: 'Cerrar' }));
-    expect(screen.getByText('Tienes cambios sin guardar')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Seguir editando' }));
     esc();
     expect(screen.getByText('Tienes cambios sin guardar')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Salir sin guardar' }));

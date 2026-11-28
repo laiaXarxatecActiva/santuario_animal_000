@@ -56,6 +56,12 @@
   justify-content: flex-end;
 }
 
+/* Barra de guardar: la principal la primera en el código, pero a la derecha. */
+.actions.primaryFirst {
+  flex-direction: row-reverse;
+  justify-content: flex-start;
+}
+
 /*
  * Barra de guardar del panel (DESIGN_SYSTEM §8.9): al final del formulario y pegada
  * al borde inferior de la pantalla mientras se recorren las tarjetas, sin tapar el menú.
