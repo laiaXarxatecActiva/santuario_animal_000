@@ -1,5 +1,6 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { Modal } from '../src/components/Modal';
 
@@ -42,5 +43,86 @@ describe('Modal (DESIGN_SYSTEM §8.4)', () => {
       </Modal>,
     );
     expect(screen.queryByRole('button', { name: 'Cerrar' })).not.toBeInTheDocument();
+  });
+});
+
+/** Esc sobre el <dialog> (jsdom no lanza «cancel» con la tecla). */
+const esc = () => fireEvent(screen.getByRole('dialog'), new Event('cancel', { cancelable: true }));
+
+function ConCambios({ onClose }: { onClose: () => void }) {
+  const [texto, setTexto] = useState('');
+  return (
+    <Modal
+      open
+      title="Nueva zona"
+      dirty={texto !== ''}
+      onClose={onClose}
+      footer={(pedirCierre) => (
+        <>
+          <button type="button" onClick={pedirCierre}>
+            Cancelar
+          </button>
+          <button type="button">Guardar</button>
+        </>
+      )}
+    >
+      <label>
+        Nombre
+        <input value={texto} onChange={(e) => setTexto(e.target.value)} />
+      </label>
+    </Modal>
+  );
+}
+
+describe('CU-52 y demás formularios del panel: cerrar una ventana con cambios sin guardar', () => {
+  it('los botones van en un pie aparte del contenido, que es lo único que se desplaza', () => {
+    render(<ConCambios onClose={() => {}} />);
+    const contenido = screen.getByLabelText('Nombre').closest('[data-modal-body]');
+    expect(contenido).not.toBeNull();
+    const pie = screen.getByRole('button', { name: 'Guardar' }).closest('[data-modal-footer]');
+    expect(pie).not.toBeNull();
+    expect(contenido?.contains(pie as Node)).toBe(false);
+  });
+
+  it('sin cambios, «Cancelar», ✕ y Esc la cierran sin preguntar', async () => {
+    const onClose = vi.fn();
+    render(<ConCambios onClose={onClose} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Cerrar' }));
+    esc();
+    expect(onClose).toHaveBeenCalledTimes(3);
+  });
+
+  it('con cambios, «Cancelar» pregunta dentro de la ventana; «Seguir editando» conserva lo escrito', async () => {
+    const onClose = vi.fn();
+    render(<ConCambios onClose={onClose} />);
+    await userEvent.type(screen.getByLabelText('Nombre'), 'Voladero');
+    await userEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
+    expect(onClose).not.toHaveBeenCalled();
+    const dialogo = screen.getByRole('dialog', { name: 'Nueva zona' });
+    expect(within(dialogo).getByText('Tienes cambios sin guardar')).toBeInTheDocument();
+    // Los botones del pie se sustituyen por los del aviso.
+    expect(within(dialogo).queryByRole('button', { name: 'Guardar' })).not.toBeInTheDocument();
+    const salir = within(dialogo).getByRole('button', { name: 'Salir sin guardar' });
+    const seguir = within(dialogo).getByRole('button', { name: 'Seguir editando' });
+    expect(salir.compareDocumentPosition(seguir) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(seguir).toHaveFocus();
+    await userEvent.click(seguir);
+    expect(screen.getByLabelText('Nombre')).toHaveValue('Voladero');
+    expect(within(dialogo).getByRole('button', { name: 'Guardar' })).toBeInTheDocument();
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('con cambios, ✕ y Esc también preguntan, y «Salir sin guardar» la cierra', async () => {
+    const onClose = vi.fn();
+    render(<ConCambios onClose={onClose} />);
+    await userEvent.type(screen.getByLabelText('Nombre'), 'Voladero');
+    await userEvent.click(screen.getByRole('button', { name: 'Cerrar' }));
+    expect(screen.getByText('Tienes cambios sin guardar')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Seguir editando' }));
+    esc();
+    expect(screen.getByText('Tienes cambios sin guardar')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Salir sin guardar' }));
+    expect(onClose).toHaveBeenCalledOnce();
   });
 });

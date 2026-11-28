@@ -17,6 +17,7 @@ import { Modal } from '../../components/Modal';
 import { Switch } from '../../components/Switch';
 import { CheckboxGroup } from '../../components/work/CheckboxGroup';
 import { SHIFTS_KEY, useShiftTemplates, useZones } from '../../hooks/useWork';
+import { hayCambios } from '../../utils/cambios';
 import { errorMessage } from '../../utils/apiErrors';
 import { erroresDeApi, erroresPorCampo } from '../../utils/erroresPorCampo';
 import styles from './AdminPage.module.css';
@@ -214,6 +215,7 @@ function FormularioTurno({
   const { t } = useTranslation();
   const zonas = useZones();
   const [campos, setCampos] = useState<Campos>(() => iniciales(turno));
+  const [inicial] = useState(campos);
   const [errores, setErrores] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
   const cambiar = <K extends keyof Campos>(campo: K, valor: Campos[K]) => setCampos((c) => ({ ...c, [campo]: valor }));
@@ -258,16 +260,17 @@ function FormularioTurno({
       open
       title={turno ? t('work.shiftTemplates.editTitle') : t('work.shiftTemplates.new')}
       onClose={onClose}
-      footer={
+      dirty={hayCambios(inicial, campos) && !guardar.isPending}
+      footer={(pedirCierre) => (
         <>
-          <Button variant="outline" onClick={onClose}>
+          <Button variant="outline" onClick={pedirCierre}>
             {t('admin.common.cancel')}
           </Button>
           <Button type="submit" form={formId} disabled={guardar.isPending}>
             {guardar.isPending ? t('admin.common.saving') : t('admin.common.save')}
           </Button>
         </>
-      }
+      )}
     >
       <form
         id={formId}

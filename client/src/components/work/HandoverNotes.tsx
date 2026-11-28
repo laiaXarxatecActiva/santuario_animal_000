@@ -120,6 +120,7 @@ function NuevaNota({
   const { t } = useTranslation();
   const [zoneId, setZoneId] = useState(String(zonas[0]?.id ?? ''));
   const [texto, setTexto] = useState('');
+  const [zonaInicial] = useState(zoneId);
   const [errores, setErrores] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
   const guardar = useMutation({
@@ -136,16 +137,17 @@ function NuevaNota({
       open
       title={t('work.handover.writeTitle')}
       onClose={onClose}
-      footer={
+      dirty={(texto !== '' || zoneId !== zonaInicial) && !guardar.isPending}
+      footer={(pedirCierre) => (
         <>
-          <Button variant="outline" onClick={onClose}>
+          <Button variant="outline" onClick={pedirCierre}>
             {t('admin.common.cancel')}
           </Button>
           <Button type="submit" form={formId} disabled={guardar.isPending}>
             {guardar.isPending ? t('admin.common.saving') : t('admin.common.save')}
           </Button>
         </>
-      }
+      )}
     >
       <form
         id={formId}

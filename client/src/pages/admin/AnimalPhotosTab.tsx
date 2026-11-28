@@ -272,16 +272,17 @@ function FormularioFoto({
       open
       title={t('admin.photos.editTitle')}
       onClose={onClose}
-      footer={
+      dirty={form.formState.isDirty && !guardar.isPending}
+      footer={(pedirCierre) => (
         <>
-          <Button variant="outline" onClick={onClose}>
+          <Button variant="outline" onClick={pedirCierre}>
             {t('admin.common.cancel')}
           </Button>
           <Button type="submit" form={formId} disabled={guardar.isPending}>
             {guardar.isPending ? t('admin.common.saving') : t('admin.common.save')}
           </Button>
         </>
-      }
+      )}
     >
       <form
         id={formId}

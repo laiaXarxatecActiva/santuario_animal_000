@@ -266,16 +266,17 @@ function VentanaFormulario<T extends FieldValues>({
       open
       title={titulo}
       onClose={onClose}
-      footer={
+      dirty={form.formState.isDirty && !guardar.isPending}
+      footer={(pedirCierre) => (
         <>
-          <Button variant="outline" onClick={onClose}>
+          <Button variant="outline" onClick={pedirCierre}>
             {t('admin.common.cancel')}
           </Button>
           <Button type="submit" form={id} disabled={guardar.isPending}>
             {guardar.isPending ? t('admin.common.saving') : t('admin.common.save')}
           </Button>
         </>
-      }
+      )}
     >
       <form
         id={id}

@@ -2,8 +2,20 @@ import type { AdminUpdateDto } from '@sanctuary/shared';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
-import { admin, adminAnimal, adminPlans, adminSpecies, adminUsers, caretaker } from './helpers/fixtures';
+import {
+  admin,
+  adminAdoptionDetail,
+  adminAnimal,
+  adminPlans,
+  adminSpecies,
+  adminUserDetail,
+  adminUsers,
+  caretaker,
+  dashboard,
+} from './helpers/fixtures';
 import { mockApi, renderRoute } from './helpers/render';
+import { elegirOpcion } from './helpers/select';
+import { cualificaciones, zonas } from './helpers/work-fixtures';
 
 // Formularios del panel con la barra de guardar siempre visible y el aviso
 // «Tienes cambios sin guardar» al salir (DESIGN_SYSTEM §8.9, §8.4).
@@ -256,5 +268,108 @@ describe('CU-36, CU-37, CU-39 Altas del panel: «Cancelar» y aviso al salir', (
     await userEvent.click(within(barra()).getByRole('link', { name: 'Cancelar' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/admin/donations'));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+});
+
+describe('Ventanas del panel: cerrar con algo escrito pregunta dentro de la ventana', () => {
+  it('CU-52 Nueva zona: con un nombre escrito, «Cancelar» pregunta; sin nada, se cierra', async () => {
+    mockApi({
+      '/api/auth/me': { body: { user: admin() } },
+      '/api/admin/zones': { body: { data: zonas } },
+      '/api/admin/qualifications': { body: { data: cualificaciones } },
+    });
+    renderRoute('/admin/zones');
+    await userEvent.click(await screen.findByRole('button', { name: 'Nueva zona' }));
+    let dialogo = screen.getByRole('dialog', { name: 'Nueva zona' });
+    await userEvent.click(within(dialogo).getByRole('button', { name: 'Cancelar' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Nueva zona' }));
+    dialogo = screen.getByRole('dialog', { name: 'Nueva zona' });
+    await userEvent.type(within(dialogo).getByLabelText('Nombre'), 'Cuarentena');
+    await userEvent.click(within(dialogo).getByRole('button', { name: 'Cancelar' }));
+    expect(within(dialogo).getByText('Tienes cambios sin guardar')).toBeInTheDocument();
+    await userEvent.click(within(dialogo).getByRole('button', { name: 'Seguir editando' }));
+    expect(within(dialogo).getByLabelText('Nombre')).toHaveValue('Cuarentena');
+    await userEvent.click(within(dialogo).getByRole('button', { name: 'Cerrar' }));
+    await userEvent.click(within(dialogo).getByRole('button', { name: 'Salir sin guardar' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('CU-37 A1: con el motivo escrito, cerrar la confirmación pregunta', async () => {
+    mockApi({
+      '/api/auth/me': { body: { user: admin() } },
+      '/api/admin/adoptions/4': { body: adminAdoptionDetail() },
+    });
+    renderRoute('/admin/adoptions/4');
+    await userEvent.click(await screen.findByRole('button', { name: 'Pausar' }));
+    const dialogo = await screen.findByRole('dialog', { name: '¿Pausar la adopción?' });
+    await userEvent.type(within(dialogo).getByLabelText('Motivo (nota interna)'), 'Lo pidió.');
+    await userEvent.click(within(dialogo).getByRole('button', { name: 'Volver' }));
+    expect(within(dialogo).getByText('Tienes cambios sin guardar')).toBeInTheDocument();
+    await userEvent.click(within(dialogo).getByRole('button', { name: 'Salir sin guardar' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('CU-27 Accesos rápidos: con algo marcado o desmarcado, «Cancelar» pregunta', async () => {
+    mockApi({ '/api/auth/me': { body: { user: caretaker() } }, '/api/admin/dashboard': { body: dashboard() } });
+    renderRoute('/admin');
+    const seccion = await screen.findByRole('region', { name: 'Accesos rápidos' });
+    await userEvent.click(within(seccion).getByRole('button', { name: 'Personalizar' }));
+    const dialogo = screen.getByRole('dialog', { name: 'Personalizar accesos rápidos' });
+    await userEvent.click(within(dialogo).getByRole('checkbox', { name: 'Mi día' }));
+    await userEvent.click(within(dialogo).getByRole('checkbox', { name: 'Mi día' }));
+    // Volver a dejarlo como estaba no es un cambio.
+    await userEvent.click(within(dialogo).getByRole('button', { name: 'Cancelar' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+    await userEvent.click(within(seccion).getByRole('button', { name: 'Personalizar' }));
+    const otra = screen.getByRole('dialog', { name: 'Personalizar accesos rápidos' });
+    await userEvent.click(within(otra).getByRole('checkbox', { name: 'Mi día' }));
+    await userEvent.click(within(otra).getByRole('button', { name: 'Cancelar' }));
+    expect(within(otra).getByText('Tienes cambios sin guardar')).toBeInTheDocument();
+  });
+});
+
+describe('CU-35 A1, CU-53 Ficha del trabajador: aviso al salir', () => {
+  it('con otro rol elegido sin pulsar «Cambiar rol», salir pregunta', async () => {
+    const nuria = adminUserDetail({
+      id: 3,
+      firstName: 'Nuria',
+      lastName: 'Peris Gil',
+      email: 'nuria.peris@santuario.test',
+      role: 'caretaker',
+      adoptions: [],
+    });
+    mockApi({
+      '/api/auth/me': { body: { user: admin() } },
+      '/api/admin/users/3': { body: nuria },
+      '/api/admin/users': { body: listaVacia },
+    });
+    const { router } = renderRoute('/admin/users/3');
+    await elegirOpcion(await screen.findByLabelText('Rol'), 'Administrador');
+    await userEvent.click(within(migas()).getByRole('link', { name: 'Usuarios' }));
+    await seguirEditando();
+    expect(router.state.location.pathname).toBe('/admin/users/3');
+    await elegirOpcion(screen.getByLabelText('Rol'), 'Cuidador');
+    await userEvent.click(within(migas()).getByRole('link', { name: 'Usuarios' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/admin/users'));
+  });
+});
+
+describe('CU-37 Nueva adopción: lo escrito en el buscador cuenta', () => {
+  it('con algo escrito en el buscador de adoptante, «Cancelar» pregunta', async () => {
+    mockApi({
+      '/api/auth/me': { body: { user: admin() } },
+      '/api/admin/animals': { body: listaVacia },
+      '/api/admin/plans': { body: { data: adminPlans } },
+      '/api/admin/users': { body: listaVacia },
+      '/api/admin/adoptions': { body: listaVacia },
+    });
+    const { router } = renderRoute('/admin/adoptions/new');
+    await userEvent.type(await screen.findByLabelText('Buscar adoptante por nombre o email'), 'luc');
+    await userEvent.click(within(barra()).getByRole('link', { name: 'Cancelar' }));
+    await seguirEditando();
+    expect(router.state.location.pathname).toBe('/admin/adoptions/new');
   });
 });

@@ -6,7 +6,7 @@ import {
   type AdminAdoptionCreateInput,
 } from '@sanctuary/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
@@ -60,7 +60,9 @@ export function NewAdoptionPage() {
     },
   });
 
-  const { ventana, permitirSalida } = useUnsavedChanges(isDirty && !crear.isPending);
+  // Lo escrito en el buscador de adoptante también cuenta como cambio.
+  const [busquedaEscrita, setBusquedaEscrita] = useState(false);
+  const { ventana, permitirSalida } = useUnsavedChanges((isDirty || busquedaEscrita) && !crear.isPending);
 
   return (
     <div className={styles.page}>
@@ -75,6 +77,7 @@ export function NewAdoptionPage() {
           elegido={String(watch('userId') ?? '')}
           error={errors.userId?.message}
           onElegir={(id) => setValue('userId', id, { shouldValidate: true, shouldDirty: true })}
+          onEscrito={setBusquedaEscrita}
         />
 
         <SelectField label={t('admin.adoptions.animal')} error={errors.animalId?.message} {...register('animalId')}>
@@ -127,16 +130,23 @@ function BuscarAdoptante({
   elegido,
   error,
   onElegir,
+  onEscrito,
 }: {
   elegido: string;
   error: string | undefined;
   onElegir: (id: string) => void;
+  /** Avisa de si hay algo escrito en el buscador. */
+  onEscrito: (hay: boolean) => void;
 }) {
   const { t } = useTranslation();
   const errorId = useId();
   const [buscado, setBuscado] = useState<string | null>(null);
   // Busca a medida que se escribe (DESIGN_SYSTEM §8.5).
   const [texto, setTexto, buscarYa] = useBusquedaDiferida(buscado ?? '', (q) => setBuscado(q ?? null));
+  const hayTexto = texto.trim() !== '';
+  useEffect(() => {
+    onEscrito(hayTexto);
+  }, [hayTexto, onEscrito]);
   const resultados = useQuery({
     queryKey: [...ADMIN_USERS_KEY, 'adopters', buscado],
     queryFn: () => adminApi.users.list({ role: 'adopter', status: 'active', q: buscado ?? '', pageSize: 10 }),

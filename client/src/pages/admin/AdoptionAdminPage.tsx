@@ -221,16 +221,17 @@ function VentanaMotivo({
       open
       title={t(`admin.adoptions.confirm.${accion}`)}
       onClose={onCerrar}
-      footer={
+      dirty={(motivo !== '' || devolver) && !enviando}
+      footer={(pedirCierre) => (
         <>
-          <Button variant="outline" data-autofocus onClick={onCerrar}>
+          <Button variant="outline" data-autofocus onClick={pedirCierre}>
             {t('admin.adoptions.back')}
           </Button>
           <Button disabled={enviando} onClick={confirmar}>
             {t(`admin.adoptions.${accion}`)}
           </Button>
         </>
-      }
+      )}
     >
       <p>{t(`admin.adoptions.explain.${accion}`)}</p>
       <p>{t('admin.adoptions.notifyAdopter')}</p>
@@ -311,16 +312,17 @@ function VentanaPago({
       open
       title={t('admin.payments.registerTitle')}
       onClose={onCerrar}
-      footer={
+      dirty={importe !== importeEditable(cuota.amount) && !registrar.isPending}
+      footer={(pedirCierre) => (
         <>
-          <Button variant="outline" data-autofocus onClick={onCerrar}>
+          <Button variant="outline" data-autofocus onClick={pedirCierre}>
             {t('admin.adoptions.back')}
           </Button>
           <Button disabled={registrar.isPending} onClick={enviar}>
             {t('admin.payments.register')}
           </Button>
         </>
-      }
+      )}
     >
       <p>
         {t('admin.payments.feePeriod', {

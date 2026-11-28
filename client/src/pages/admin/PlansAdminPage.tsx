@@ -528,7 +528,7 @@ function NuevoPlan({ onClose, onSaved }: { onClose: () => void; onSaved: () => P
     register,
     handleSubmit,
     control,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = form;
 
   const crear = useMutation({
@@ -546,16 +546,17 @@ function NuevoPlan({ onClose, onSaved }: { onClose: () => void; onSaved: () => P
       open
       title={t('admin.plans.new')}
       onClose={onClose}
-      footer={
+      dirty={isDirty && !crear.isPending}
+      footer={(pedirCierre) => (
         <>
-          <Button variant="outline" onClick={onClose}>
+          <Button variant="outline" onClick={pedirCierre}>
             {t('admin.common.cancel')}
           </Button>
           <Button type="submit" form={formId} disabled={crear.isPending}>
             {crear.isPending ? t('admin.common.saving') : t('admin.common.save')}
           </Button>
         </>
-      }
+      )}
     >
       <form id={formId} noValidate className={styles.modalForm} onSubmit={handleSubmit((datos) => crear.mutate(datos))}>
         {error && <Alert type="error">{error}</Alert>}

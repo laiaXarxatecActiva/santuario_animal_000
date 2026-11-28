@@ -20,6 +20,7 @@ import { HandoverNotes } from '../../components/work/HandoverNotes';
 import { TaskCard } from '../../components/work/TaskCard';
 import { useSession } from '../../hooks/useSession';
 import { CARE_KEY, SHIFTS_KEY, TASKS_KEY, useMyDay, useZones } from '../../hooks/useWork';
+import { hayCambios } from '../../utils/cambios';
 import { errorMessage } from '../../utils/apiErrors';
 import { addDays, formatWeekdayDate } from '../../utils/format';
 import styles from './AdminPage.module.css';
@@ -287,22 +288,24 @@ function VentanaCompletar({
   const [ingestas, setIngestas] = useState<Record<number, IntakeLevel>>(() =>
     Object.fromEntries(animales.map((a) => [a.id, 'all' as IntakeLevel])),
   );
+  const [ingestasIniciales] = useState(ingestas);
   const formId = 'completar-tarea';
   return (
     <Modal
       open
       title={tarea.title}
       onClose={onClose}
-      footer={
+      dirty={(observaciones !== '' || hayCambios(ingestasIniciales, ingestas)) && !pendiente}
+      footer={(pedirCierre) => (
         <>
-          <Button variant="outline" onClick={onClose}>
+          <Button variant="outline" onClick={pedirCierre}>
             {t('admin.common.cancel')}
           </Button>
           <Button type="submit" form={formId} disabled={pendiente}>
             {pendiente ? t('admin.common.saving') : t('work.myDay.completeSubmit')}
           </Button>
         </>
-      }
+      )}
     >
       <form
         id={formId}
@@ -370,16 +373,17 @@ function VentanaNoRealizada({
       open
       title={tarea.title}
       onClose={onClose}
-      footer={
+      dirty={motivo !== '' && !pendiente}
+      footer={(pedirCierre) => (
         <>
-          <Button variant="outline" onClick={onClose}>
+          <Button variant="outline" onClick={pedirCierre}>
             {t('admin.common.cancel')}
           </Button>
           <Button type="submit" form={formId} disabled={pendiente}>
             {pendiente ? t('admin.common.saving') : t('admin.common.save')}
           </Button>
         </>
-      }
+      )}
     >
       <form
         id={formId}

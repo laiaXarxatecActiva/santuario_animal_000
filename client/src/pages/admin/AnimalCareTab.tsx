@@ -34,6 +34,7 @@ import { Modal } from '../../components/Modal';
 import cardStyles from '../../components/work/TaskCard.module.css';
 import { adminVetRecordsKey } from '../../hooks/useAdmin';
 import { animalCareKey, TASKS_KEY, useAnimalCare, useQualifications } from '../../hooks/useWork';
+import { hayCambios } from '../../utils/cambios';
 import { errorMessage } from '../../utils/apiErrors';
 import { erroresPorCampo } from '../../utils/erroresPorCampo';
 import { formatDecimal, formatShortDate, todayInSanctuary } from '../../utils/format';
@@ -552,6 +553,7 @@ function VentanaFormulario({
   titulo,
   error,
   pendiente,
+  dirty,
   aviso,
   onClose,
   onSubmit,
@@ -561,6 +563,8 @@ function VentanaFormulario({
   titulo: string;
   error: string | null;
   pendiente: boolean;
+  /** Hay algo escrito sin guardar: cerrar pregunta antes. */
+  dirty: boolean;
   aviso?: string;
   onClose: () => void;
   onSubmit: () => void;
@@ -572,16 +576,17 @@ function VentanaFormulario({
       open
       title={titulo}
       onClose={onClose}
-      footer={
+      dirty={dirty && !pendiente}
+      footer={(pedirCierre) => (
         <>
-          <Button variant="outline" onClick={onClose}>
+          <Button variant="outline" onClick={pedirCierre}>
             {t('admin.common.cancel')}
           </Button>
           <Button type="submit" form={id} disabled={pendiente}>
             {pendiente ? t('admin.common.saving') : t('admin.common.save')}
           </Button>
         </>
-      }
+      )}
     >
       <form
         id={id}
@@ -660,6 +665,7 @@ function FormularioAlimento({
     startDate: item?.startDate ?? todayInSanctuary(),
     endDate: item?.endDate ?? '',
   });
+  const [inicial] = useState(campos);
   const cambiar = <K extends keyof typeof campos>(campo: K, valor: (typeof campos)[K]) =>
     setCampos((c) => ({ ...c, [campo]: valor }));
   const f = useFormulario<DietItemBody>(
@@ -674,6 +680,7 @@ function FormularioAlimento({
       titulo={t(item ? 'work.care.diet.editTitle' : 'work.care.diet.new')}
       error={f.error}
       pendiente={f.pendiente}
+      dirty={hayCambios(inicial, campos)}
       onClose={onClose}
       onSubmit={() => f.validarYEnviar({ ...campos, endDate: campos.endDate || null })}
     >
@@ -766,6 +773,7 @@ function FormularioPauta({
     qualificationId: pauta?.qualification ? String(pauta.qualification.id) : '',
     notes: pauta?.notes ?? '',
   });
+  const [inicial] = useState(campos);
   const cambiar = <K extends keyof typeof campos>(campo: K, valor: (typeof campos)[K]) =>
     setCampos((c) => ({ ...c, [campo]: valor }));
   const f = useFormulario<MedicationPlanBody>(
@@ -780,6 +788,7 @@ function FormularioPauta({
       titulo={t(pauta ? 'work.care.medication.editTitle' : 'work.care.medication.new')}
       error={f.error}
       pendiente={f.pendiente}
+      dirty={hayCambios(inicial, campos)}
       aviso={pauta ? t('work.care.medication.editHelp') : undefined}
       onClose={onClose}
       onSubmit={() =>
@@ -886,6 +895,7 @@ function FormularioVisita({
     reason: visita?.reason ?? '',
     veterinarian: visita?.veterinarian ?? '',
   });
+  const [inicial] = useState(campos);
   const cambiar = <K extends keyof typeof campos>(campo: K, valor: (typeof campos)[K]) =>
     setCampos((c) => ({ ...c, [campo]: valor }));
   const f = useFormulario<VetVisitBody>(
@@ -899,6 +909,7 @@ function FormularioVisita({
       titulo={t(visita ? 'work.care.visits.editTitle' : 'work.care.visits.new')}
       error={f.error}
       pendiente={f.pendiente}
+      dirty={hayCambios(inicial, campos)}
       onClose={onClose}
       onSubmit={() => f.validarYEnviar(campos)}
     >

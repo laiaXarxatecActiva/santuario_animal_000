@@ -258,16 +258,17 @@ function Cabecera({ animal, avisar }: { animal: AdminAnimalDto; avisar: (a: Avis
           name: animal.name,
         })}
         onClose={() => setArchivarComo(null)}
-        footer={
+        dirty={mensaje !== '' || fecha !== hoyLocal() || enMemoria}
+        footer={(pedirCierre) => (
           <>
-            <Button variant="outline" onClick={() => setArchivarComo(null)}>
+            <Button variant="outline" onClick={pedirCierre}>
               {t('admin.common.cancel')}
             </Button>
             <Button disabled={cambiarEstado.isPending || fecha === ''} onClick={registrar}>
               {cambiarEstado.isPending ? t('admin.animal.registering') : t('admin.animal.register')}
             </Button>
           </>
-        }
+        )}
       >
         <div className={pageStyles.modalForm}>
           <p>
