@@ -173,14 +173,11 @@ export function DonatePage() {
         <h1>{t('donate.title')}</h1>
         <p className={styles.intro}>{t('donate.intro')}</p>
         <p>{t('donate.where')}</p>
-        {/* Una foto de cada especie que se cuida (SCREENS §3.5); en móvil, solo la primera. */}
+        {/* Una foto de cada especie que se cuida, sin texto visible (SCREENS §3.5); en móvil, solo la primera. */}
         <ul className={styles.photos} aria-label={t('donate.photos.label')}>
           {FOTOS.map(({ src, clave }) => (
             <li key={clave}>
-              <figure className={styles.photo}>
-                <img src={src} alt={t(`donate.photos.${clave}Alt`)} loading="lazy" />
-                <figcaption>{t(`donate.photos.${clave}`)}</figcaption>
-              </figure>
+              <img className={styles.photo} src={src} alt={t(`donate.photos.${clave}Alt`)} loading="lazy" />
             </li>
           ))}
         </ul>
