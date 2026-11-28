@@ -226,7 +226,7 @@ La lista completa también está en la cabecera de `database/TEST_DATA.sql`. Los
 
 **Fotos de ejemplo.** Las fotos de los buitres de prueba **no están en el repositorio**: no se han comprobado sus derechos de autor y el repositorio es público. Sin ellas, los animales de prueba aparecen con un recuadro beige y una pluma, y todo lo demás funciona igual. Si tienes las fotos, ponlas en `ignore/test-images/` con estos nombres y ejecuta `npm run db:reset`, que las copia en su sitio:
 
-- `buitre_leonado_1.jpg` … `_3.jpg`, `buitre_negro_1.jpg` … `_3.jpg`, `buitre_alimoche_comun_1.jpg` … `_3.jpg`, `buitre_quebrantahuesos_1.jpg` … `_3.jpg`
+- `buitre_leonado_1.jpg`, `_2.jpg`… y lo mismo con `buitre_negro_`, `buitre_alimoche_comun_` y `buitre_quebrantahuesos_` (tantas como haya de cada especie, numeradas desde 1 sin saltos; los animales van rotando entre ellas)
 - Opcionales: `<especie>_test.jpg` (de respaldo para cada especie) y `vulture_placeholder.jpg` (para cualquier otra especie).
 
 Las fotos que subas desde el panel se guardan en `server/uploads/` (tampoco se sube a GitHub).

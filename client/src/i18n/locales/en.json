@@ -1387,7 +1387,18 @@
     "country": "Country",
     "defaultCountry": "Spain",
     "viewReceipt": "View receipt",
-    "downloadReceipt": "Download receipt"
+    "downloadReceipt": "Download receipt",
+    "photos": {
+      "label": "The vultures we care for",
+      "griffon": "Griffon vulture",
+      "griffonAlt": "Perched griffon vulture with a pale downy neck",
+      "bearded": "Bearded vulture",
+      "beardedAlt": "Close-up of a bearded vulture with orange eyes",
+      "cinereous": "Cinereous vulture",
+      "cinereousAlt": "Close-up of a dark-feathered cinereous vulture",
+      "egyptian": "Egyptian vulture",
+      "egyptianAlt": "White Egyptian vulture with ruffled head feathers"
+    }
   },
   "legal": {
     "lastUpdated": "Last updated: {{date}}",

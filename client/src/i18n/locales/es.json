@@ -1387,7 +1387,18 @@
     "country": "País",
     "defaultCountry": "España",
     "viewReceipt": "Ver recibo",
-    "downloadReceipt": "Descargar recibo"
+    "downloadReceipt": "Descargar recibo",
+    "photos": {
+      "label": "Los buitres que cuidamos",
+      "griffon": "Buitre leonado",
+      "griffonAlt": "Buitre leonado posado, con el cuello de plumón claro",
+      "bearded": "Quebrantahuesos",
+      "beardedAlt": "Primer plano de un quebrantahuesos de ojos anaranjados",
+      "cinereous": "Buitre negro",
+      "cinereousAlt": "Primer plano de un buitre negro de plumaje oscuro",
+      "egyptian": "Alimoche",
+      "egyptianAlt": "Alimoche blanco con las plumas de la cabeza erizadas"
+    }
   },
   "legal": {
     "lastUpdated": "Última actualización: {{date}}",

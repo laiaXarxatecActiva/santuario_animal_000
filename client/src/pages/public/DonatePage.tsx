@@ -24,6 +24,18 @@ import { useSession } from '../../hooks/useSession';
 import { applyFieldErrors, errorMessage } from '../../utils/apiErrors';
 import styles from './DonatePage.module.css';
 import { conIdioma, idiomaActual } from '../../i18n/idioma';
+import fotoAlimoche from '../../assets/donar/alimoche.jpg';
+import fotoLeonado from '../../assets/donar/buitre-leonado.jpg';
+import fotoNegro from '../../assets/donar/buitre-negro.jpg';
+import fotoQuebrantahuesos from '../../assets/donar/quebrantahuesos.jpg';
+
+/** Las cuatro especies del santuario, en el orden en que se muestran. */
+const FOTOS = [
+  { src: fotoLeonado, clave: 'griffon' },
+  { src: fotoQuebrantahuesos, clave: 'bearded' },
+  { src: fotoNegro, clave: 'cinereous' },
+  { src: fotoAlimoche, clave: 'egyptian' },
+] as const;
 
 /** Cantidades sugeridas (SCREENS §3.5); la de 20 € va marcada al entrar. */
 const SUGERIDAS = ['5', '10', '20', '50'] as const;
@@ -161,6 +173,17 @@ export function DonatePage() {
         <h1>{t('donate.title')}</h1>
         <p className={styles.intro}>{t('donate.intro')}</p>
         <p>{t('donate.where')}</p>
+        {/* Una foto de cada especie que se cuida (SCREENS §3.5); en móvil, solo la primera. */}
+        <ul className={styles.photos} aria-label={t('donate.photos.label')}>
+          {FOTOS.map(({ src, clave }) => (
+            <li key={clave}>
+              <figure className={styles.photo}>
+                <img src={src} alt={t(`donate.photos.${clave}Alt`)} loading="lazy" />
+                <figcaption>{t(`donate.photos.${clave}`)}</figcaption>
+              </figure>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section className={styles.card} aria-labelledby={`${grupo}-titulo`}>
