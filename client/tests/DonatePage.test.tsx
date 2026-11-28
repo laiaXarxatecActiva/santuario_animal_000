@@ -201,3 +201,23 @@ describe('CU-05 Hacer una donación', () => {
     expect(screen.getByLabelText('Email')).toHaveValue('');
   });
 });
+
+describe('CU-05 Donar: fotos de las especies que se cuidan', () => {
+  it('junto al texto, una foto de cada especie con su nombre y un texto alternativo', async () => {
+    mockApi({});
+    renderRoute('/donate');
+    const fotos = await screen.findByRole('list', { name: 'Los buitres que cuidamos' });
+    const especies = within(fotos)
+      .getAllByRole('listitem')
+      .map((li) => li.textContent);
+    expect(especies).toEqual(['Buitre leonado', 'Quebrantahuesos', 'Buitre negro', 'Alimoche']);
+    const imagenes = within(fotos).getAllByRole('img');
+    expect(imagenes).toHaveLength(4);
+    for (const img of imagenes) {
+      expect(img.getAttribute('alt')).not.toBe('');
+      expect(img).toHaveAttribute('src');
+      expect(img).toHaveAttribute('loading', 'lazy');
+    }
+    expect(within(fotos).getByRole('img', { name: /buitre leonado/i })).toBeInTheDocument();
+  });
+});

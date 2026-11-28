@@ -79,3 +79,27 @@ describe('copyTestImages', () => {
     expect(await copyTestImages(testDatabaseUrl(), join(imagesDir, 'no-existe'), uploadsDir)).toBe(0);
   });
 });
+
+describe('copyTestImages con más fotos de una especie', () => {
+  let otrasImagenes: string;
+  let otrosUploads: string;
+  beforeAll(async () => {
+    otrasImagenes = await mkdtemp(join(tmpdir(), 'images-'));
+    otrosUploads = await mkdtemp(join(tmpdir(), 'uploads-'));
+    // El buitre leonado tiene cuatro fotos numeradas.
+    for (const n of [1, 2, 3, 4])
+      await writeFile(join(otrasImagenes, `buitre_leonado_${n}.jpg`), `buitre_leonado_${n}`);
+    await copyTestImages(testDatabaseUrl(), otrasImagenes, otrosUploads);
+  });
+  afterAll(async () => {
+    await rm(otrasImagenes, { recursive: true, force: true });
+    await rm(otrosUploads, { recursive: true, force: true });
+  });
+
+  it('rota entre todas las numeradas que haya, no solo tres', async () => {
+    const leerOtra = (ruta: string) => readFile(join(otrosUploads, ruta), 'utf8');
+    expect(await leerOtra('animals/1/cover.jpg')).toBe('buitre_leonado_1');
+    expect(await leerOtra('animals/4/cover.jpg')).toBe('buitre_leonado_4');
+    expect(await leerOtra('animals/1/03.jpg')).toBe('buitre_leonado_3');
+  });
+});

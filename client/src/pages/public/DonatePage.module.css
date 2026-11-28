@@ -22,6 +22,45 @@
   font-size: var(--font-size-lg);
 }
 
+/* Fotos de las especies: en cuadrícula de 2 × 2 junto al formulario; en móvil, solo la primera. */
+.photos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.photo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.photo img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+}
+
+.photo figcaption {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+@media (max-width: 1023px) {
+  .photos {
+    grid-template-columns: 1fr;
+  }
+
+  .photos li:not(:first-child) {
+    display: none;
+  }
+}
+
 .card {
   display: flex;
   flex-direction: column;

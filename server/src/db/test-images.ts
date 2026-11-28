@@ -3,14 +3,14 @@ import { dirname, extname, join, relative, resolve } from 'node:path';
 import pg from 'pg';
 
 // Prefijo de las imágenes de ejemplo de cada especie de TEST_DATA.sql (por
-// nombre científico): `<prefijo>_1.jpg` … `_3.jpg` y, de respaldo, `_test.jpg`.
+// nombre científico): `<prefijo>_1.jpg`, `_2.jpg`… (tantas como haya) y, de
+// respaldo, `_test.jpg`.
 const PREFIJO_POR_ESPECIE: Record<string, string> = {
   'Gyps fulvus': 'buitre_leonado',
   'Aegypius monachus': 'buitre_negro',
   'Neophron percnopterus': 'buitre_alimoche_comun',
   'Gypaetus barbatus': 'buitre_quebrantahuesos',
 };
-const IMAGENES_POR_ESPECIE = 3;
 const IMAGEN_POR_DEFECTO = 'vulture_placeholder.jpg';
 const EXTENSIONES_IMAGEN = new Set(['.jpg', '.jpeg', '.png', '.webp']);
 const PREFIJO_URL = '/uploads/';
@@ -29,13 +29,22 @@ const existe = (ruta: string) =>
     () => false,
   );
 
+/** Cuántas imágenes numeradas seguidas (`_1`, `_2`…) hay de una especie. */
+async function contarNumeradas(imagesDir: string, prefijo: string): Promise<number> {
+  let n = 0;
+  while (await existe(join(imagesDir, `${prefijo}_${n + 1}.jpg`))) n += 1;
+  return n;
+}
+
 /** Candidatas por orden de preferencia para la foto `posicion` (0, 1…) de un animal. */
-function candidatas(foto: FotoRow): string[] {
+function candidatas(foto: FotoRow, numeradas: ReadonlyMap<string, number>): string[] {
   const prefijo = PREFIJO_POR_ESPECIE[foto.scientific_name ?? ''];
   if (!prefijo) return [IMAGEN_POR_DEFECTO];
+  const total = numeradas.get(prefijo) ?? 0;
+  if (total === 0) return [`${prefijo}_test.jpg`, IMAGEN_POR_DEFECTO];
   // Rota entre las imágenes de la especie para que los animales vecinos del
   // catálogo no tengan la misma foto.
-  const n = ((foto.animal_id - 1 + foto.posicion) % IMAGENES_POR_ESPECIE) + 1;
+  const n = ((foto.animal_id - 1 + foto.posicion) % total) + 1;
   return [`${prefijo}_${n}.jpg`, `${prefijo}_test.jpg`, IMAGEN_POR_DEFECTO];
 }
 
@@ -63,11 +72,16 @@ export async function copyTestImages(connectionString: string, imagesDir: string
     await client.end();
   }
 
+  const numeradas = new Map<string, number>();
+  for (const prefijo of Object.values(PREFIJO_POR_ESPECIE)) {
+    numeradas.set(prefijo, await contarNumeradas(imagesDir, prefijo));
+  }
+
   const raiz = resolve(uploadsDir);
   let copiadas = 0;
   for (const foto of fotos) {
     let origen: string | undefined;
-    for (const nombre of candidatas(foto)) {
+    for (const nombre of candidatas(foto, numeradas)) {
       if (await existe(join(imagesDir, nombre))) {
         origen = join(imagesDir, nombre);
         break;
