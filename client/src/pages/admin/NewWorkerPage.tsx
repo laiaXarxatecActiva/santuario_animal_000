@@ -8,9 +8,11 @@ import { Link, useNavigate } from 'react-router';
 import { adminApi } from '../../api/admin';
 import { ApiError } from '../../api/client';
 import { Alert } from '../../components/Alert';
-import { Button } from '../../components/Button';
+import { Button, ButtonLink } from '../../components/Button';
+import { SaveBar } from '../../components/admin/SaveBar';
 import { SelectField, TextField } from '../../components/FormFields';
 import { ADMIN_USERS_KEY } from '../../hooks/useAdmin';
+import { useUnsavedChanges } from '../../hooks/useUnsavedChanges';
 import { applyFieldErrors, errorMessage } from '../../utils/apiErrors';
 import { flashState } from '../../utils/flash';
 import { formatPhone } from '../../utils/phone';
@@ -32,12 +34,13 @@ export function NewWorkerPage() {
     register,
     handleSubmit,
     control,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = form;
 
   const crear = useMutation({
     mutationFn: adminApi.users.createWorker,
     onSuccess: async (usuario) => {
+      permitirSalida();
       await queryClient.invalidateQueries({ queryKey: ADMIN_USERS_KEY });
       void navigate(`/admin/users/${usuario.id}`, {
         state: flashState({ type: 'success', message: t('admin.users.created', { email: usuario.email }) }),
@@ -48,6 +51,8 @@ export function NewWorkerPage() {
       else setError(errorMessage(t, e));
     },
   });
+
+  const { ventana, permitirSalida } = useUnsavedChanges(isDirty && !crear.isPending);
 
   return (
     <div className={styles.page}>
@@ -103,11 +108,16 @@ export function NewWorkerPage() {
           ))}
         </SelectField>
         <p className={styles.count}>{t('admin.users.invitationHelp')}</p>
-        <div className={styles.headerActions}>
+        {/* Siempre a la vista, pegada abajo (DESIGN_SYSTEM §8.9). */}
+        <SaveBar>
+          <ButtonLink variant="outline" to="/admin/users">
+            {t('admin.common.cancel')}
+          </ButtonLink>
           <Button type="submit" disabled={crear.isPending}>
             {crear.isPending ? t('admin.common.saving') : t('admin.users.create')}
           </Button>
-        </div>
+        </SaveBar>
+        {ventana}
       </form>
     </div>
   );

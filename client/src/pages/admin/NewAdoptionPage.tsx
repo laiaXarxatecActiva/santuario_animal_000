@@ -13,9 +13,11 @@ import { Link, useNavigate } from 'react-router';
 import { adminApi } from '../../api/admin';
 import { ApiError } from '../../api/client';
 import { Alert } from '../../components/Alert';
-import { Button } from '../../components/Button';
+import { Button, ButtonLink } from '../../components/Button';
+import { SaveBar } from '../../components/admin/SaveBar';
 import { FieldError, RadioGroup, SelectField, TextAreaField, TextField } from '../../components/FormFields';
 import { ADMIN_ADOPTIONS_KEY, ADMIN_USERS_KEY, useAdminAnimals, useAdminPlans } from '../../hooks/useAdmin';
+import { useUnsavedChanges } from '../../hooks/useUnsavedChanges';
 import { errorMessage } from '../../utils/apiErrors';
 import { flashState } from '../../utils/flash';
 import { formatCurrency } from '../../utils/format';
@@ -36,7 +38,7 @@ export function NewAdoptionPage() {
     handleSubmit,
     setValue,
     watch,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<AdminAdoptionCreateBody, unknown, AdminAdoptionCreateInput>({
     resolver: zodResolver(adminAdoptionCreateSchema),
     defaultValues: { userId: '', animalId: '', planId: '', method: MANUAL_PAYMENT_METHOD, notes: '' },
@@ -45,6 +47,7 @@ export function NewAdoptionPage() {
   const crear = useMutation({
     mutationFn: (datos: AdminAdoptionCreateInput) => adminApi.adoptions.create(datos),
     onSuccess: async (adopcion) => {
+      permitirSalida();
       await queryClient.invalidateQueries({ queryKey: ADMIN_ADOPTIONS_KEY });
       void navigate(`/admin/adoptions/${adopcion.id}`, {
         state: flashState({ type: 'success', message: t('admin.adoptions.created') }),
@@ -56,6 +59,8 @@ export function NewAdoptionPage() {
       setError(clave && t(clave) !== clave ? t(clave) : errorMessage(t, e));
     },
   });
+
+  const { ventana, permitirSalida } = useUnsavedChanges(isDirty && !crear.isPending);
 
   return (
     <div className={styles.page}>
@@ -69,7 +74,7 @@ export function NewAdoptionPage() {
         <BuscarAdoptante
           elegido={String(watch('userId') ?? '')}
           error={errors.userId?.message}
-          onElegir={(id) => setValue('userId', id, { shouldValidate: true })}
+          onElegir={(id) => setValue('userId', id, { shouldValidate: true, shouldDirty: true })}
         />
 
         <SelectField label={t('admin.adoptions.animal')} error={errors.animalId?.message} {...register('animalId')}>
@@ -102,11 +107,16 @@ export function NewAdoptionPage() {
           {...register('notes')}
         />
         <p className={styles.count}>{t('admin.adoptions.newHelp')}</p>
-        <div className={styles.headerActions}>
+        {/* Siempre a la vista, pegada abajo (DESIGN_SYSTEM §8.9). */}
+        <SaveBar>
+          <ButtonLink variant="outline" to="/admin/adoptions">
+            {t('admin.common.cancel')}
+          </ButtonLink>
           <Button type="submit" disabled={crear.isPending}>
             {crear.isPending ? t('admin.common.saving') : t('admin.adoptions.create')}
           </Button>
-        </div>
+        </SaveBar>
+        {ventana}
       </form>
     </div>
   );

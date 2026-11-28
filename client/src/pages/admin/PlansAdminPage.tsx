@@ -21,7 +21,6 @@ import {
   type FieldErrors,
 } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { useBlocker } from 'react-router';
 import { adminApi } from '../../api/admin';
 import { ApiError } from '../../api/client';
 import { Alert } from '../../components/Alert';
@@ -30,7 +29,7 @@ import { Button } from '../../components/Button';
 import { Switch } from '../../components/Switch';
 import { TextAreaField, TextField } from '../../components/FormFields';
 import { Modal } from '../../components/Modal';
-import { UnsavedChangesModal } from '../../components/UnsavedChangesModal';
+import { useUnsavedChanges } from '../../hooks/useUnsavedChanges';
 import { ADMIN_PLANS_KEY, useAdminPlans } from '../../hooks/useAdmin';
 import { applyFieldErrors, errorMessage } from '../../utils/apiErrors';
 import { cambiarInterruptor, type AvisoPlan, type BorradorPlan } from '../../utils/planes';
@@ -215,16 +214,12 @@ function FormularioPlanes({
   });
 
   // Salir de la página con cambios sin guardar pide confirmación.
-  const bloqueo = useBlocker(
-    ({ currentLocation, nextLocation }) =>
-      isDirty && !guardar.isPending && currentLocation.pathname !== nextLocation.pathname,
-  );
-  useEffect(() => {
-    if (!isDirty) return;
-    const avisar = (evento: BeforeUnloadEvent) => evento.preventDefault();
-    window.addEventListener('beforeunload', avisar);
-    return () => window.removeEventListener('beforeunload', avisar);
-  }, [isDirty]);
+  const { ventana } = useUnsavedChanges(isDirty && !guardar.isPending, {
+    title: t('admin.plans.unsavedTitle'),
+    text: t('admin.plans.unsavedText'),
+    stay: t('admin.plans.unsavedStay'),
+    leave: t('admin.plans.unsavedLeave'),
+  });
 
   const interruptor = (indice: number, campo: 'isDefault' | 'isActive', valor: boolean) => {
     onCambio();
@@ -385,15 +380,7 @@ function FormularioPlanes({
         )}
       </div>
 
-      <UnsavedChangesModal
-        open={bloqueo.state === 'blocked'}
-        title={t('admin.plans.unsavedTitle')}
-        text={t('admin.plans.unsavedText')}
-        stayLabel={t('admin.plans.unsavedStay')}
-        leaveLabel={t('admin.plans.unsavedLeave')}
-        onStay={() => bloqueo.reset?.()}
-        onLeave={() => bloqueo.proceed?.()}
-      />
+      {ventana}
     </form>
   );
 }

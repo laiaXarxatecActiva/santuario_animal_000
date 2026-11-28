@@ -7,10 +7,10 @@ import {
   type ProfileFormInput,
   type ProfileFormOutput,
 } from '@sanctuary/shared';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { useBlocker, useNavigate } from 'react-router';
+import { useNavigate } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { ApiError } from '../api/client';
 import { Alert } from '../components/Alert';
@@ -18,8 +18,8 @@ import { Badge } from '../components/Badge';
 import { Button } from '../components/Button';
 import { PasswordField, TextField } from '../components/FormFields';
 import { Modal } from '../components/Modal';
-import { UnsavedChangesModal } from '../components/UnsavedChangesModal';
 import { Switch } from '../components/Switch';
+import { useUnsavedChanges } from '../hooks/useUnsavedChanges';
 import { useChangePassword, useDeleteAccount, useProfile, useUpdateProfile } from '../hooks/useProfile';
 import { SESSION_KEY } from '../hooks/useSession';
 import { flashState } from '../utils/flash';
@@ -37,21 +37,16 @@ export function ProfilePage() {
   const perfil = useProfile();
   const [perfilSinGuardar, setPerfilSinGuardar] = useState(false);
   const [contrasenaEscrita, setContrasenaEscrita] = useState(false);
-  // Tras eliminar la cuenta se va a la portada sin preguntar.
-  const cuentaEliminada = useRef(false);
   const hayCambios = perfilSinGuardar || contrasenaEscrita;
 
-  // Salir de la página con cambios sin guardar pide confirmación.
-  const bloqueo = useBlocker(
-    ({ currentLocation, nextLocation }) =>
-      hayCambios && !cuentaEliminada.current && currentLocation.pathname !== nextLocation.pathname,
-  );
-  useEffect(() => {
-    if (!hayCambios) return;
-    const avisar = (evento: BeforeUnloadEvent) => evento.preventDefault();
-    window.addEventListener('beforeunload', avisar);
-    return () => window.removeEventListener('beforeunload', avisar);
-  }, [hayCambios]);
+  // Salir de la página con cambios sin guardar pide confirmación; tras eliminar
+  // la cuenta se va a la portada sin preguntar.
+  const { ventana, permitirSalida } = useUnsavedChanges(hayCambios, {
+    title: t('profile.unsaved.title'),
+    text: t('profile.unsaved.text'),
+    stay: t('profile.unsaved.stay'),
+    leave: t('profile.unsaved.leave'),
+  });
 
   let contenido;
   if (perfil.isError) {
@@ -73,7 +68,7 @@ export function ProfilePage() {
       <>
         <DatosYPreferencias perfil={perfil.data} onCambios={setPerfilSinGuardar} />
         <Contrasena onEscrita={setContrasenaEscrita} />
-        {perfil.data.role === 'adopter' && <EliminarCuenta onEliminada={() => (cuentaEliminada.current = true)} />}
+        {perfil.data.role === 'adopter' && <EliminarCuenta onEliminada={permitirSalida} />}
       </>
     );
   }
@@ -82,15 +77,7 @@ export function ProfilePage() {
     <div className={`container ${styles.page}`}>
       <h1>{t('profile.title')}</h1>
       {contenido}
-      <UnsavedChangesModal
-        open={bloqueo.state === 'blocked'}
-        title={t('profile.unsaved.title')}
-        text={t('profile.unsaved.text')}
-        stayLabel={t('profile.unsaved.stay')}
-        leaveLabel={t('profile.unsaved.leave')}
-        onStay={() => bloqueo.reset?.()}
-        onLeave={() => bloqueo.proceed?.()}
-      />
+      {ventana}
     </div>
   );
 }

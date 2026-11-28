@@ -972,6 +972,7 @@ Errores comunes a todos los casos que no se repiten en cada ficha:
 - **2a.** Fecha de nacimiento posterior a la de llegada: error en el campo.
 - **A5. Corregir el estado de un animal fallecido o trasladado (solo administrador):** si se archivó por error, el administrador elige otro estado en «Cambiar estado». A otro estado archivado se sigue CU-33. Para devolverlo a `in_sanctuary` o `in_treatment` se pide confirmación: sus adopciones cerradas no se reabren, no admite adopciones hasta que se active en «Datos», se borra la fecha del suceso y sale de «En memoria». Un cuidador no ve la opción y el servidor responde con 403 `ARCHIVED_STATUS_ADMIN_ONLY`.
 - **2b.** Los datos de un animal fallecido o trasladado no se modifican (RN-22): la pestaña «Datos» los muestra sin formulario y el servidor responde con 422 `ANIMAL_ARCHIVED_READ_ONLY`.
+- **2c.** El trabajador descarta los cambios: los datos vuelven a lo guardado. Si sale de la página o de la pestaña «Datos» con cambios sin guardar (o del alta con algo escrito), se le pregunta si quiere seguir editando o salir sin guardar.
 
 **Postcondiciones**
 
@@ -1086,6 +1087,8 @@ Errores comunes a todos los casos que no se repiten en cada ficha:
 1. El trabajador abre la actualización desde «Actualizaciones».
 2. Modifica el título, el texto, la visibilidad o las fotos, y guarda.
 3. El sistema guarda los cambios **sin volver a notificar** a los adoptantes.
+
+Si descarta los cambios, vuelven a lo guardado; si sale con cambios sin guardar (o, al publicar con CU-31, con algo escrito), se le pregunta si quiere seguir editando o salir sin guardar.
 
 **Flujo principal (borrado)**
 
@@ -2157,6 +2160,7 @@ Cada día, para cada plantilla activa y en su propia transacción:
 **Flujos alternativos**
 
 - **2a.** Si un envío falla, el aviso sigue en la campana y se cuenta como fallido; no se reintenta.
+- **1a.** El administrador descarta los cambios: los ajustes vuelven a lo guardado. Si sale con cambios sin guardar, se le pregunta si quiere seguir editando o salir sin guardar.
 
 **Postcondiciones:** el cambio queda en el registro de actividad (`work_settings`).
 

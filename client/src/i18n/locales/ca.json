@@ -720,7 +720,8 @@
       "results_one": "{{count}} resultat",
       "results_other": "{{count}} resultats",
       "clearFilters": "Neteja els filtres",
-      "byTransfer": "Forma de pagament: transferència."
+      "byTransfer": "Forma de pagament: transferència.",
+      "discard": "Descartar els canvis"
     },
     "animalStatus": {
       "in_sanctuary": "Al santuari",
@@ -1310,6 +1311,16 @@
         "stats": "Gràfics d’ingressos i adopcions per mes, i els animals més i menys apadrinats.",
         "activity": "Qui ha canviat què i quan al panell."
       }
+    },
+    "saveBar": {
+      "label": "Canvis del formulari",
+      "unsaved": "Tens canvis sense desar"
+    },
+    "unsaved": {
+      "title": "Tens canvis sense desar",
+      "text": "Si ixes ara, es perdran els canvis que no has desat.",
+      "stay": "Continuar editant",
+      "leave": "Eixir sense desar"
     }
   },
   "viewer": {

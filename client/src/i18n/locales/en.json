@@ -720,7 +720,8 @@
       "results_one": "{{count}} result",
       "results_other": "{{count}} results",
       "clearFilters": "Clear filters",
-      "byTransfer": "Payment method: bank transfer."
+      "byTransfer": "Payment method: bank transfer.",
+      "discard": "Discard changes"
     },
     "animalStatus": {
       "in_sanctuary": "At the sanctuary",
@@ -1310,6 +1311,16 @@
         "stats": "Charts of income and adoptions by month, and the most and least sponsored animals.",
         "activity": "Who changed what and when in the panel."
       }
+    },
+    "saveBar": {
+      "label": "Form changes",
+      "unsaved": "You have unsaved changes"
+    },
+    "unsaved": {
+      "title": "You have unsaved changes",
+      "text": "If you leave now, the changes you haven’t saved will be lost.",
+      "stay": "Keep editing",
+      "leave": "Leave without saving"
     }
   },
   "viewer": {

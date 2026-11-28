@@ -18,7 +18,15 @@ interface UnsavedChangesModalProps {
   onLeave: () => void;
 }
 
-export function UnsavedChangesModal({ open, title, text, stayLabel, leaveLabel, onStay, onLeave }: UnsavedChangesModalProps) {
+export function UnsavedChangesModal({
+  open,
+  title,
+  text,
+  stayLabel,
+  leaveLabel,
+  onStay,
+  onLeave,
+}: UnsavedChangesModalProps) {
   return (
     <Modal
       open={open}

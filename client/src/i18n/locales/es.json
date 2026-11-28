@@ -720,7 +720,8 @@
       "results_one": "{{count}} resultado",
       "results_other": "{{count}} resultados",
       "clearFilters": "Limpiar filtros",
-      "byTransfer": "Forma de pago: transferencia."
+      "byTransfer": "Forma de pago: transferencia.",
+      "discard": "Descartar cambios"
     },
     "animalStatus": {
       "in_sanctuary": "En el santuario",
@@ -1310,6 +1311,16 @@
         "stats": "Gráficos de ingresos y adopciones por mes, y los animales más y menos apadrinados.",
         "activity": "Quién ha cambiado qué y cuándo en el panel."
       }
+    },
+    "saveBar": {
+      "label": "Cambios del formulario",
+      "unsaved": "Tienes cambios sin guardar"
+    },
+    "unsaved": {
+      "title": "Tienes cambios sin guardar",
+      "text": "Si sales ahora, se perderán los cambios que no has guardado.",
+      "stay": "Seguir editando",
+      "leave": "Salir sin guardar"
     }
   },
   "viewer": {
