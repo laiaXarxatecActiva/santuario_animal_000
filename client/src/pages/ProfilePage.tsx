@@ -18,6 +18,7 @@ import { Badge } from '../components/Badge';
 import { Button } from '../components/Button';
 import { PasswordField, TextField } from '../components/FormFields';
 import { Modal } from '../components/Modal';
+import { UnsavedChangesModal } from '../components/UnsavedChangesModal';
 import { Switch } from '../components/Switch';
 import { useChangePassword, useDeleteAccount, useProfile, useUpdateProfile } from '../hooks/useProfile';
 import { SESSION_KEY } from '../hooks/useSession';
@@ -81,21 +82,15 @@ export function ProfilePage() {
     <div className={`container ${styles.page}`}>
       <h1>{t('profile.title')}</h1>
       {contenido}
-      <Modal
+      <UnsavedChangesModal
         open={bloqueo.state === 'blocked'}
         title={t('profile.unsaved.title')}
-        onClose={() => bloqueo.reset?.()}
-        footer={
-          <>
-            <Button variant="outline" data-autofocus onClick={() => bloqueo.reset?.()}>
-              {t('profile.unsaved.stay')}
-            </Button>
-            <Button onClick={() => bloqueo.proceed?.()}>{t('profile.unsaved.leave')}</Button>
-          </>
-        }
-      >
-        <p>{t('profile.unsaved.text')}</p>
-      </Modal>
+        text={t('profile.unsaved.text')}
+        stayLabel={t('profile.unsaved.stay')}
+        leaveLabel={t('profile.unsaved.leave')}
+        onStay={() => bloqueo.reset?.()}
+        onLeave={() => bloqueo.proceed?.()}
+      />
     </div>
   );
 }

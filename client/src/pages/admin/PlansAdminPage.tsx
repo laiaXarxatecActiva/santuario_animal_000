@@ -30,6 +30,7 @@ import { Button } from '../../components/Button';
 import { Switch } from '../../components/Switch';
 import { TextAreaField, TextField } from '../../components/FormFields';
 import { Modal } from '../../components/Modal';
+import { UnsavedChangesModal } from '../../components/UnsavedChangesModal';
 import { ADMIN_PLANS_KEY, useAdminPlans } from '../../hooks/useAdmin';
 import { applyFieldErrors, errorMessage } from '../../utils/apiErrors';
 import { cambiarInterruptor, type AvisoPlan, type BorradorPlan } from '../../utils/planes';
@@ -384,21 +385,15 @@ function FormularioPlanes({
         )}
       </div>
 
-      <Modal
+      <UnsavedChangesModal
         open={bloqueo.state === 'blocked'}
         title={t('admin.plans.unsavedTitle')}
-        onClose={() => bloqueo.reset?.()}
-        footer={
-          <>
-            <Button variant="outline" data-autofocus onClick={() => bloqueo.reset?.()}>
-              {t('admin.plans.unsavedStay')}
-            </Button>
-            <Button onClick={() => bloqueo.proceed?.()}>{t('admin.plans.unsavedLeave')}</Button>
-          </>
-        }
-      >
-        <p>{t('admin.plans.unsavedText')}</p>
-      </Modal>
+        text={t('admin.plans.unsavedText')}
+        stayLabel={t('admin.plans.unsavedStay')}
+        leaveLabel={t('admin.plans.unsavedLeave')}
+        onStay={() => bloqueo.reset?.()}
+        onLeave={() => bloqueo.proceed?.()}
+      />
     </form>
   );
 }

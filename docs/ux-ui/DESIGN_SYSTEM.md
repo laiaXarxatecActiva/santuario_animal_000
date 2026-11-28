@@ -440,6 +440,7 @@ Solo se usan donde tienen sentido:
 1. **Confirmar acciones importantes o que no se pueden deshacer:** borrar (animal, foto, actualización, especie), darse de baja de una adopción, eliminar la cuenta, registrar un fallecimiento o traslado, cancelar una adopción o devolver un pago (panel).
 2. **La pasarela de pago simulado** y el **aviso del pago rechazado**, que la sigue.
 3. **Ver las fotos de la galería en grande** (visor con flechas anterior y siguiente).
+4. **Avisar de que hay cambios sin guardar** al salir de una página con un solo «Guardar cambios» («Mi perfil», Planes).
 
 Cualquier otra cosa (formularios, mensajes de resultado, explicaciones) va en la página.
 
@@ -458,6 +459,8 @@ Cualquier otra cosa (formularios, mensajes de resultado, explicaciones) va en la
 **Comportamiento:** el foco va al primer elemento útil al abrir (en confirmaciones destructivas, al botón **Cancelar**, nunca al de borrar: en el código, el botón que lleva `data-autofocus`); el foco queda atrapado dentro mientras está abierta; la tecla Esc y el botón ✕ la cierran (salvo durante un pago en curso); al cerrar, el foco vuelve al botón que la abrió.
 
 **Confirmación destructiva:** título en forma de pregunta («¿Eliminar la foto?»), una frase con la consecuencia, botón `outline` «Cancelar» y botón `danger` con el verbo concreto («Eliminar foto»), nunca un simple «Aceptar». La eliminación de la cuenta pide además la contraseña dentro de la ventana.
+
+**Cambios sin guardar** (`UnsavedChangesModal`): título «Tienes cambios sin guardar» con el icono `triangle-exclamation` delante, en `--color-warning` (solo decorativo, `aria-hidden`; no forma parte del nombre de la ventana), y una frase con lo que se pierde. Aquí lo resaltado es **quedarse**: `outline` «Salir sin guardar» a la izquierda y `primary` «Seguir editando» a la derecha (arriba en móvil), con el foco. La ✕ y Esc equivalen a «Seguir editando».
 
 **Pago simulado** (título de la ventana: «Pago con tarjeta»): muestra el concepto, el importe y un aviso `info` fijo («No escribas los datos de una tarjeta real…»). Debajo, los campos de la tarjeta: titular y número a todo el ancho (el número con la ayuda de la tarjeta de prueba 4242 4242 4242 4242), y caducidad (MM/AA) y CVC en una fila de dos columnas. Todos con `autocomplete="off"`. Solo se comprueba el formato (número con la comprobación de Luhn, caducidad no vencida, CVC de 3 o 4 dígitos), y los errores salen bajo cada campo. Los datos nunca salen del navegador ni se guardan (TECH_SPEC §11.1). Botones: `primary` «Simular pago correcto» y `outline` «Simular pago fallido»; los dos exigen la tarjeta bien escrita. Cada vez que se abre, la tarjeta empieza vacía. El aviso depende de la constante `AVISO_PAGO_SIMULADO` de `PaymentModal.tsx`, para poder quitarlo si algún día hay pagos reales. Un pago correcto se muestra después, como aviso en línea en la página de destino.
 

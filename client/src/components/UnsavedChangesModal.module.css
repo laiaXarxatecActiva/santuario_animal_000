@@ -1,0 +1,12 @@
+/* Ventana «Tienes cambios sin guardar» (DESIGN_SYSTEM §8.4). */
+.title {
+  display: inline-flex;
+  gap: var(--space-3);
+  align-items: center;
+}
+
+/* Solo decorativo: el texto ya lo dice. */
+.icon {
+  flex-shrink: 0;
+  color: var(--color-warning);
+}
