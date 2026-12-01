@@ -709,13 +709,13 @@ export interface PaymentGateway {
 
 `SimulatedGateway` decide el resultado así:
 
-1. Si la petición trae `simulatedOutcome`, se usa ese resultado. La interfaz muestra los botones «Simular pago correcto» y «Simular pago fallido».
+1. Si la petición trae `simulatedOutcome`, se usa ese resultado. La interfaz muestra los botones «Cancelar» y «Realizar pago», como un pago real, y el resultado lo decide la tarjeta escrita (`resultadoTarjetaSimulada` de `shared`): la tarjeta de prueba `4000 0000 0000 0002` da `failure`, y la `4242 4242 4242 4242` o cualquier otra con buen formato da `success`. «Cancelar» solo cierra la ventana: no envía nada.
 2. Si no, se aplica `PAYMENT_SIMULATION_MODE`:
    - `always_succeed` (por defecto).
    - `always_fail`.
    - `random`, con `PAYMENT_SIMULATION_FAILURE_RATE` (de 0 a 1). Es útil para la tarea de cobro mensual.
 
-La ventana de pago pide una tarjeta (titular, número, caducidad y CVC) para que el pago se parezca a uno real. Solo se comprueba su formato en el navegador (`tarjetaSimuladaSchema` de `shared`: Luhn, caducidad no vencida, CVC de 3 o 4 dígitos), y **los datos de la tarjeta nunca se envían al servidor ni se guardan**: la API sigue recibiendo solo `simulatedOutcome`. Un aviso en la ventana pide no escribir una tarjeta real (DESIGN_SYSTEM §8.4).
+La ventana de pago pide una tarjeta (titular, número, caducidad y CVC) para que el pago se parezca a uno real. Solo se comprueba su formato en el navegador (`tarjetaSimuladaSchema` de `shared`: Luhn, caducidad no vencida, CVC de 3 o 4 dígitos), y **los datos de la tarjeta nunca se envían al servidor ni se guardan**: la API sigue recibiendo solo `simulatedOutcome`, calculado en el navegador. Un aviso en la ventana pide no escribir una tarjeta real (DESIGN_SYSTEM §8.4).
 
 **Formas de pago** (`payments.method` y `donations.method`, `PAYMENT_METHODS` de `shared`): solo las que de verdad se usan, y nunca en persona ni en efectivo.
 
@@ -724,7 +724,7 @@ La ventana de pago pide una tarjeta (titular, número, caducidad y CVC) para que
 | `card` | «Tarjeta» | Todo pago hecho en la web (adopción, cuota, donación) | `CARD-AAAAMMDD-XXXXXXXXXX` |
 | `bank_transfer` | «Transferencia» | Solo lo registra el administrador (alta manual, pago de una cuota, donación) | `TRF-AAAAMMDD-XXXXXXXXXX` |
 
-Los datos se muestran como si fueran reales: los recibos (pantalla, PDF y email) no llevan el aviso «Pago simulado», la ventana de pago se titula «Pago con tarjeta» y un rechazo dice «Tarjeta rechazada por el banco emisor.». Solo quedan los avisos de prueba (la tarjeta de ejemplo, «no escribas una tarjeta real», los botones «Simular pago…» y las notas académicas del pie y de las páginas legales). Si algún día se acepta otra forma (por ejemplo, la domiciliación SEPA), se añade al `CHECK` de `seedsql.sql` y a `PAYMENT_METHODS`.
+Los datos se muestran como si fueran reales: los recibos (pantalla, PDF y email) no llevan el aviso «Pago simulado», la ventana de pago se titula «Pago con tarjeta» y un rechazo dice «Tarjeta rechazada por el banco emisor.». Los botones son «Cancelar» y «Realizar pago». Solo quedan los avisos de prueba (las tarjetas de ejemplo, «no escribas una tarjeta real» y las notas académicas del pie y de las páginas legales). Si algún día se acepta otra forma (por ejemplo, la domiciliación SEPA), se añade al `CHECK` de `seedsql.sql` y a `PAYMENT_METHODS`.
 
 ### 11.2 Servicio de email
 
@@ -831,7 +831,7 @@ Las rutas protegidas usan un componente `<RequireRole roles={[...]}>` que rediri
 - **Textos** siempre con `t('clave')` desde `i18n/locales/` (`es.json`, `ca.json` y `en.json`, con las mismas claves). Nunca texto fijo en los componentes.
 - **Importes** con `Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' })` y **fechas** con `Intl.DateTimeFormat('es-ES')`.
 - **Antes de adoptar**, la interfaz explica que la adopción es simbólica, que el animal no sale del santuario y que puede tener varios adoptantes.
-- **Pasarela simulada:** una ventana «Pago con tarjeta» con los campos de una tarjeta que solo se comprueban en el navegador (§11.1) y los botones de resultado.
+- **Pasarela simulada:** una ventana «Pago con tarjeta» con los campos de una tarjeta que solo se comprueban en el navegador (§11.1) y los botones «Cancelar» y «Realizar pago» (la tarjeta de prueba decide el resultado).
 - **Diseño adaptable:** la web pública y el área del adoptante se diseñan primero para móvil (desde 360 px); el panel prioriza el escritorio, pero debe poder usarse en una tablet.
 
 ## 13. Requisitos no funcionales

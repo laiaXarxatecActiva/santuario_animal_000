@@ -229,7 +229,7 @@ La lista completa también está en la cabecera de `database/TEST_DATA.sql`. Los
 
 **Correos.** La aplicación nunca envía correos reales: todos llegan a Mailpit (http://localhost:8025). Si Mailpit no está arrancado, la operación (por ejemplo, el registro) se completa igual, pero el correo se pierde.
 
-**Pagos.** Al adoptar se abre una ventana de **pago simulado** con dos botones: «Simular pago correcto» y «Simular pago fallido». No se pide ningún dato de tarjeta. `PAYMENT_SIMULATION_MODE` en el `.env` cambia el comportamiento por defecto.
+**Pagos.** Al adoptar, donar o pagar una cuota se abre una ventana de **pago simulado** («Pago con tarjeta») con los botones «Cancelar» y «Realizar pago». Pide una tarjeta, pero solo comprueba su formato en el navegador y nunca la envía: la tarjeta de prueba `4242 4242 4242 4242` (o cualquier otra con buen formato) se acepta y `4000 0000 0000 0002` se rechaza. No escribas una tarjeta real. `PAYMENT_SIMULATION_MODE` en el `.env` cambia el comportamiento por defecto.
 
 **Fotos de ejemplo.** Las fotos de los buitres de prueba **no están en el repositorio**: no se han comprobado sus derechos de autor y el repositorio es público. Sin ellas, los animales de prueba aparecen con un recuadro beige y una pluma, y todo lo demás funciona igual. Si tienes las fotos, ponlas en `ignore/test-images/` con estos nombres y ejecuta `npm run db:reset`, que las copia en su sitio:
 
