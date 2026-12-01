@@ -868,8 +868,8 @@ Las rutas protegidas usan un componente `<RequireRole roles={[...]}>` que rediri
 | `NODE_ENV` | `development` | `development`, `test` o `production` |
 | `PORT` | `3000` | Puerto de la API |
 | `CLIENT_URL` | `http://localhost:5173` | URL del cliente (para los enlaces de los emails) |
-| `DATABASE_URL` | `postgres://sanctuary:sanctuary@localhost:5432/sanctuary` | Base de datos de desarrollo |
-| `TEST_DATABASE_URL` | `postgres://sanctuary:sanctuary@localhost:5432/sanctuary_test` | Base de datos de pruebas |
+| `DATABASE_URL` | `postgres://example_user:example_password@localhost:5432/example_db` | Base de datos de desarrollo (valor de ejemplo; con Docker Compose, `sanctuary:sanctuary@…/sanctuary`) |
+| `TEST_DATABASE_URL` | `postgres://example_user:example_password@localhost:5432/example_db_test` | Base de datos de pruebas (con Docker Compose, `…/sanctuary_test`) |
 | `SESSION_SECRET` | *(aleatorio, 32+ caracteres)* | Firma de la cookie de sesión |
 | `SMTP_HOST` / `SMTP_PORT` | `localhost` / `1025` | Mailpit |
 | `SMTP_USER` / `SMTP_PASSWORD` | *(vacío en local)* | Credenciales SMTP |

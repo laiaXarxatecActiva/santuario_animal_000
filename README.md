@@ -122,24 +122,31 @@ Copia el resultado y pégalo detrás del `=`, sin espacios ni comillas:
 SESSION_SECRET=3f9a...(64 caracteres)
 ```
 
-Los demás valores ya sirven tal cual si has seguido los pasos anteriores. Qué hace cada uno:
+Cambia también `DATABASE_URL` y `TEST_DATABASE_URL`: la plantilla trae valores de ejemplo (`example_user`, `example_password`, `example_db`). Si has seguido el paso 3 tal cual (con Docker o con PostgreSQL instalado), quedan así:
 
-| Variable                          | Valor por defecto                                              | Para qué sirve                                                                                                                      |
-| --------------------------------- | -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `NODE_ENV`                        | `development`                                                  | Modo de ejecución. Déjalo así                                                                                                       |
-| `PORT`                            | `3000`                                                         | Puerto de la API                                                                                                                    |
-| `CLIENT_URL`                      | `http://localhost:5173`                                        | Dirección de la web, para los enlaces de los correos                                                                                |
-| `DATABASE_URL`                    | `postgres://sanctuary:sanctuary@localhost:5432/sanctuary`      | Base de datos de la aplicación (`usuario:contraseña@servidor:puerto/base`)                                                          |
-| `TEST_DATABASE_URL`               | `postgres://sanctuary:sanctuary@localhost:5432/sanctuary_test` | Base de datos de los tests                                                                                                          |
-| `UPLOADS_DIR`                     | `./uploads`                                                    | Carpeta donde se guardan las fotos subidas (dentro de `server/`)                                                                    |
-| `SESSION_SECRET`                  | _(vacío)_                                                      | **Obligatorio.** Clave aleatoria de 32+ caracteres                                                                                  |
-| `SMTP_HOST` / `SMTP_PORT`         | `localhost` / `1025`                                           | Servidor de correo (Mailpit)                                                                                                        |
-| `SMTP_USER` / `SMTP_PASSWORD`     | _(vacíos)_                                                     | Usuario y contraseña del correo. En local no hacen falta                                                                            |
-| `MAIL_FROM`                       | `"Santuario <no-reply@santuario.test>"`                        | Remitente de los correos                                                                                                            |
-| `PAYMENT_SIMULATION_MODE`         | `always_succeed`                                               | Resultado de los pagos simulados: `always_succeed` (siempre bien), `always_fail` (siempre mal) o `random` (al azar)                 |
-| `PAYMENT_SIMULATION_FAILURE_RATE` | `0.2`                                                          | Con `random`, probabilidad de que un pago falle (0,2 = 20 %)                                                                        |
-| `JOBS_ENABLED`                    | `true`                                                         | Tareas programadas diarias (cobro de cuotas a las 03:00, cancelar pendientes de más de 7 días, cerrar bajas). `false` las desactiva |
-| `SANCTUARY_EMAIL`                 | `santuario@santuario.test`                                     | Buzón al que llegan los mensajes del formulario de contacto (en local, los ves en Mailpit)                                          |
+```dotenv
+DATABASE_URL=postgres://sanctuary:sanctuary@localhost:5432/sanctuary
+TEST_DATABASE_URL=postgres://sanctuary:sanctuary@localhost:5432/sanctuary_test
+```
+
+Los demás valores ya sirven tal cual. Qué hace cada uno:
+
+| Variable                          | Valor por defecto                                                         | Para qué sirve                                                                                                                      |
+| --------------------------------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `NODE_ENV`                        | `development`                                                             | Modo de ejecución. Déjalo así                                                                                                       |
+| `PORT`                            | `3000`                                                                    | Puerto de la API                                                                                                                    |
+| `CLIENT_URL`                      | `http://localhost:5173`                                                   | Dirección de la web, para los enlaces de los correos                                                                                |
+| `DATABASE_URL`                    | `postgres://example_user:example_password@localhost:5432/example_db`      | Base de datos de la aplicación (`usuario:contraseña@servidor:puerto/base`). **Cámbialo** por tus datos                              |
+| `TEST_DATABASE_URL`               | `postgres://example_user:example_password@localhost:5432/example_db_test` | Base de datos de los tests. **Cámbialo** por tus datos                                                                              |
+| `UPLOADS_DIR`                     | `./uploads`                                                               | Carpeta donde se guardan las fotos subidas (dentro de `server/`)                                                                    |
+| `SESSION_SECRET`                  | _(vacío)_                                                                 | **Obligatorio.** Clave aleatoria de 32+ caracteres                                                                                  |
+| `SMTP_HOST` / `SMTP_PORT`         | `localhost` / `1025`                                                      | Servidor de correo (Mailpit)                                                                                                        |
+| `SMTP_USER` / `SMTP_PASSWORD`     | _(vacíos)_                                                                | Usuario y contraseña del correo. En local no hacen falta                                                                            |
+| `MAIL_FROM`                       | `"Santuario <no-reply@santuario.test>"`                                   | Remitente de los correos                                                                                                            |
+| `PAYMENT_SIMULATION_MODE`         | `always_succeed`                                                          | Resultado de los pagos simulados: `always_succeed` (siempre bien), `always_fail` (siempre mal) o `random` (al azar)                 |
+| `PAYMENT_SIMULATION_FAILURE_RATE` | `0.2`                                                                     | Con `random`, probabilidad de que un pago falle (0,2 = 20 %)                                                                        |
+| `JOBS_ENABLED`                    | `true`                                                                    | Tareas programadas diarias (cobro de cuotas a las 03:00, cancelar pendientes de más de 7 días, cerrar bajas). `false` las desactiva |
+| `SANCTUARY_EMAIL`                 | `santuario@santuario.test`                                                | Buzón al que llegan los mensajes del formulario de contacto (en local, los ves en Mailpit)                                          |
 
 > El `.env` nunca se sube a GitHub (está en el `.gitignore`). Si cambias algo con la aplicación arrancada, párala y vuelve a arrancarla.
 
