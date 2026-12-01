@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { activeAdoption, adoption, historyEvent, historyPage, payment, sessionUser } from './helpers/fixtures';
 import { mockApi, renderRoute } from './helpers/render';
-import { rellenarTarjeta } from './helpers/tarjeta';
+import { rellenarTarjeta, TARJETA_RECHAZADA } from './helpers/tarjeta';
 
 const conSesion = (user = sessionUser()) => ({ body: { user } });
 const conAdopciones = (data: unknown[]) => ({
@@ -80,7 +80,7 @@ describe('CU-15 Consultar «Mis animales»', () => {
     await userEvent.click(within(rufo).getByRole('button', { name: 'Pagar ahora' }));
     const dialogo = await screen.findByRole('dialog', { name: 'Pago con tarjeta' });
     await rellenarTarjeta();
-    await userEvent.click(within(dialogo).getByRole('button', { name: 'Simular pago correcto' }));
+    await userEvent.click(within(dialogo).getByRole('button', { name: 'Realizar pago' }));
     expect(await screen.findByText('¡Ya adoptas a Rufo! Te hemos enviado un email de bienvenida.')).toBeInTheDocument();
     expect(enviados('/api/me/adoptions/40/pay')).toEqual([{ simulatedOutcome: 'success' }]);
     expect(await within(await tarjeta('Rufo')).findByText('Activa')).toBeInTheDocument();
@@ -98,8 +98,8 @@ describe('CU-15 Consultar «Mis animales»', () => {
     expect(within(rufo).getByText('Pausada')).toBeInTheDocument();
     expect(within(rufo).getByText('No hemos podido cobrar la última cuota de Rufo.')).toBeInTheDocument();
     await userEvent.click(within(rufo).getByRole('button', { name: 'Pagar ahora' }));
-    await rellenarTarjeta();
-    await userEvent.click(await screen.findByRole('button', { name: 'Simular pago fallido' }));
+    await rellenarTarjeta(TARJETA_RECHAZADA);
+    await userEvent.click(await screen.findByRole('button', { name: 'Realizar pago' }));
     const aviso = await screen.findByRole('dialog', { name: 'Pago rechazado' });
     expect(within(aviso).getByText(/El pago no se ha completado/)).toBeInTheDocument();
     await userEvent.click(within(aviso).getByRole('button', { name: 'Ahora no' }));

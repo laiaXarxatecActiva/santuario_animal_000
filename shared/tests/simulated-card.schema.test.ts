@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { tarjetaSimuladaSchema } from '../src/schemas/simulated-card.schema.js';
+import {
+  resultadoTarjetaSimulada,
+  TARJETA_PRUEBA_ACEPTADA,
+  TARJETA_PRUEBA_RECHAZADA,
+  tarjetaSimuladaSchema,
+} from '../src/schemas/simulated-card.schema.js';
 
 // Pago simulado (TECH_SPEC §11.1): la tarjeta solo se comprueba por su formato
 // y nunca sale del navegador.
@@ -33,5 +38,27 @@ describe('CU-05, CU-13, CU-14 Tarjeta del pago simulado', () => {
     expect(con({ cvc: '1234' }).success).toBe(true);
     for (const cvc of ['12', '12345', 'abc', '']) expect(con({ cvc }).success, cvc).toBe(false);
     expect(con({ holder: '   ' }).success).toBe(false);
+  });
+});
+
+describe('CU-05, CU-13, CU-14 Resultado del pago simulado según la tarjeta', () => {
+  it('la tarjeta de prueba 4242 4242 4242 4242 se acepta', () => {
+    expect(TARJETA_PRUEBA_ACEPTADA).toBe('4242424242424242');
+    expect(resultadoTarjetaSimulada('4242 4242 4242 4242')).toBe('success');
+  });
+
+  it('cualquier otra tarjeta con buen formato también se acepta', () => {
+    for (const numero of ['4000-0566-5566-5556', '378282246310005', '5555555555554444']) {
+      expect(con({ number: numero }).success, numero).toBe(true);
+      expect(resultadoTarjetaSimulada(numero), numero).toBe('success');
+    }
+  });
+
+  it('la tarjeta de prueba 4000 0000 0000 0002 tiene buen formato pero el banco la rechaza', () => {
+    expect(TARJETA_PRUEBA_RECHAZADA).toBe('4000000000000002');
+    expect(con({ number: '4000 0000 0000 0002' }).success).toBe(true);
+    for (const numero of ['4000 0000 0000 0002', '4000-0000-0000-0002', '4000000000000002']) {
+      expect(resultadoTarjetaSimulada(numero), numero).toBe('failure');
+    }
   });
 });

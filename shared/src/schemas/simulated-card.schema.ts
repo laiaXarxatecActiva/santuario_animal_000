@@ -1,9 +1,24 @@
 import { z } from 'zod';
+import type { SimulatedOutcome } from '../constants/status.js';
 import { textoObligatorio } from './fields.js';
 
 // Pago simulado (TECH_SPEC §11.1): la ventana pide una tarjeta para que el pago
 // se parezca a uno real, pero solo se comprueba su formato y los datos nunca se
 // envían al servidor ni se guardan.
+
+/** Tarjeta de prueba que se acepta (como cualquier otra con buen formato). */
+export const TARJETA_PRUEBA_ACEPTADA = '4242424242424242';
+/** Tarjeta de prueba con buen formato que el «banco» rechaza. */
+export const TARJETA_PRUEBA_RECHAZADA = '4000000000000002';
+
+/**
+ * Resultado del pago simulado según la tarjeta: se rechaza solo la tarjeta de
+ * prueba de rechazo y se acepta cualquier otra. Al servidor solo llega el
+ * resultado, nunca el número.
+ */
+export function resultadoTarjetaSimulada(numero: string): SimulatedOutcome {
+  return numero.replace(/[\s-]/g, '') === TARJETA_PRUEBA_RECHAZADA ? 'failure' : 'success';
+}
 
 /** Comprobación de Luhn: el último dígito de una tarjeta controla los demás. */
 function pasaLuhn(digitos: string): boolean {

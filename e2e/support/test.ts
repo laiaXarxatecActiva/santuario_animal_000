@@ -32,13 +32,17 @@ export async function iniciarSesion(page: Page, credenciales: { email: string; p
   await expect(page).not.toHaveURL(/\/login/);
 }
 
+/** Tarjeta de prueba con buen formato que el pago simulado rechaza. */
+export const TARJETA_RECHAZADA = '4000 0000 0000 0002';
+
 /**
- * Rellena la tarjeta de la ventana de pago simulado (TECH_SPEC §11.1) con la
- * tarjeta de prueba: solo se comprueba el formato y nunca sale del navegador.
+ * Rellena la tarjeta de la ventana de pago simulado (TECH_SPEC §11.1), por
+ * defecto con la tarjeta de prueba que se acepta: solo se comprueba el formato
+ * y nunca sale del navegador.
  */
-export async function rellenarTarjeta(pago: Locator): Promise<void> {
+export async function rellenarTarjeta(pago: Locator, numero = '4242 4242 4242 4242'): Promise<void> {
   await pago.getByLabel(t('payment.cardHolder'), { exact: true }).fill('Persona de Prueba');
-  await pago.getByLabel(t('payment.cardNumber'), { exact: true }).fill('4242 4242 4242 4242');
+  await pago.getByLabel(t('payment.cardNumber'), { exact: true }).fill(numero);
   await pago.getByLabel(t('payment.cardExpiry'), { exact: true }).fill('12/40');
   await pago.getByLabel(t('payment.cardCvc'), { exact: true }).fill('123');
 }
