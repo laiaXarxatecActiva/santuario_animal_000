@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { caretaker, sessionUser } from './helpers/fixtures';
 import { mockApi, renderRoute, type Peticion } from './helpers/render';
-import { rellenarTarjeta } from './helpers/tarjeta';
+import { rellenarTarjeta, TARJETA_RECHAZADA } from './helpers/tarjeta';
 
 const resultado = (cambios: Partial<DonationResultDto> = {}): DonationResultDto => ({
   id: 50,
@@ -57,7 +57,7 @@ describe('CU-05 Hacer una donación', () => {
     expect(within(dialogo).getByText('Donación')).toBeInTheDocument();
     expect(within(dialogo).getByText('50,00 €')).toBeInTheDocument();
     await rellenarTarjeta();
-    await userEvent.click(within(dialogo).getByRole('button', { name: 'Simular pago correcto' }));
+    await userEvent.click(within(dialogo).getByRole('button', { name: 'Realizar pago' }));
 
     expect(
       await screen.findByText('¡Gracias por tu donación! Te hemos enviado el recibo por email.'),
@@ -132,7 +132,7 @@ describe('CU-05 Hacer una donación', () => {
     await userEvent.type(screen.getByLabelText('Teléfono (opcional)'), '612345678');
     await userEvent.click(screen.getByRole('button', { name: 'Continuar con el pago' }));
     await rellenarTarjeta();
-    await userEvent.click(screen.getByRole('button', { name: 'Simular pago correcto' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Realizar pago' }));
     expect(await screen.findByText(/¡Gracias por tu donación!/)).toBeInTheDocument();
     expect(enviados('/api/donations')[0]).toMatchObject({
       donorPhone: '612345678',
@@ -151,8 +151,8 @@ describe('CU-05 Hacer una donación', () => {
     await rellenarDonante();
     await userEvent.type(await screen.findByLabelText('Mensaje (opcional)'), 'Para la comida');
     await userEvent.click(screen.getByRole('button', { name: 'Continuar con el pago' }));
-    await rellenarTarjeta();
-    await userEvent.click(await screen.findByRole('button', { name: 'Simular pago fallido' }));
+    await rellenarTarjeta(TARJETA_RECHAZADA);
+    await userEvent.click(await screen.findByRole('button', { name: 'Realizar pago' }));
     const aviso = await screen.findByRole('dialog', { name: 'Pago rechazado' });
     expect(within(aviso).getByRole('alert')).toHaveTextContent(
       'El pago no se ha completado. Puedes intentarlo de nuevo.',
@@ -162,7 +162,7 @@ describe('CU-05 Hacer una donación', () => {
     expect(screen.getByLabelText('Mensaje (opcional)')).toHaveValue('Para la comida');
     await userEvent.click(screen.getByRole('button', { name: 'Continuar con el pago' }));
     await rellenarTarjeta();
-    await userEvent.click(await screen.findByRole('button', { name: 'Simular pago correcto' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Realizar pago' }));
     expect(await screen.findByText(/¡Gracias por tu donación!/)).toBeInTheDocument();
     expect(enviados('/api/donations').map((b: { simulatedOutcome: string }) => b.simulatedOutcome)).toEqual([
       'failure',
@@ -175,15 +175,32 @@ describe('CU-05 Hacer una donación', () => {
     renderRoute('/donate');
     await rellenarDonante();
     await userEvent.click(screen.getByRole('button', { name: 'Continuar con el pago' }));
-    await rellenarTarjeta();
-    await userEvent.click(await screen.findByRole('button', { name: 'Simular pago fallido' }));
+    await rellenarTarjeta(TARJETA_RECHAZADA);
+    await userEvent.click(await screen.findByRole('button', { name: 'Realizar pago' }));
     const aviso = await screen.findByRole('dialog', { name: 'Pago rechazado' });
     await userEvent.click(within(aviso).getByRole('button', { name: 'Volver a intentarlo' }));
     const pago = await rellenarTarjeta();
     expect(within(pago).getByText('20,00 €')).toBeInTheDocument();
-    await userEvent.click(within(pago).getByRole('button', { name: 'Simular pago correcto' }));
+    await userEvent.click(within(pago).getByRole('button', { name: 'Realizar pago' }));
     expect(await screen.findByText(/¡Gracias por tu donación!/)).toBeInTheDocument();
     expect(enviados('/api/donations').map((b: { amount: string }) => b.amount)).toEqual(['20.00', '20.00']);
+  });
+
+  it('«Cancelar» en la ventana de pago la cierra sin donar y conserva el formulario', async () => {
+    const { enviados } = mockApi({ '/api/donations': donaciones });
+    renderRoute('/donate');
+    await rellenarDonante();
+    await userEvent.click(screen.getByRole('button', { name: 'Continuar con el pago' }));
+    const dialogo = await rellenarTarjeta();
+    await userEvent.click(within(dialogo).getByRole('button', { name: 'Cancelar' }));
+
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Pago con tarjeta' })).not.toBeInTheDocument());
+    expect(screen.queryByRole('dialog', { name: 'Pago rechazado' })).not.toBeInTheDocument();
+    expect(enviados('/api/donations')).toEqual([]);
+    expect(screen.getByLabelText('Nombre')).toHaveValue('Marta');
+    expect(screen.getByLabelText('Apellidos')).toHaveValue('Soler');
+    expect(screen.getByLabelText('Email')).toHaveValue('marta@correo.test');
+    expect(screen.getByLabelText('Importe (€)')).toHaveValue('20');
   });
 
   it('2: con sesión de adoptante, el nombre, los apellidos y el email vienen rellenos', async () => {

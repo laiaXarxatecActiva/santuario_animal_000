@@ -54,7 +54,7 @@ test.describe('CU-07, CU-08, CU-13, CU-14, CU-15 Registrarse, verificar el email
     await expect(pago).toBeVisible();
     await expect(pago.getByText(/Extraordinaria/)).toBeVisible();
     await rellenarTarjeta(pago);
-    await pago.getByRole('button', { name: t('payment.succeed'), exact: true }).click();
+    await pago.getByRole('button', { name: t('payment.pay'), exact: true }).click();
 
     // CU-15: termina en «Mis animales», con Greta.
     await expect(page).toHaveURL(/\/my-animals$/);

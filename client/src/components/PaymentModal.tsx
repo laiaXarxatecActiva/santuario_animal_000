@@ -1,5 +1,10 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { tarjetaSimuladaSchema, type SimulatedOutcome, type TarjetaSimuladaInput } from '@sanctuary/shared';
+import {
+  resultadoTarjetaSimulada,
+  tarjetaSimuladaSchema,
+  type SimulatedOutcome,
+  type TarjetaSimuladaInput,
+} from '@sanctuary/shared';
 import { useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -16,9 +21,11 @@ import styles from './PaymentModal.module.css';
  */
 export const AVISO_PAGO_SIMULADO = true;
 
-// Pasarela de pago simulado (DESIGN_SYSTEM §8.4, TECH_SPEC §11.1). Pide una
-// tarjeta para parecerse a un pago real, pero solo comprueba su formato: los
-// datos nunca salen del navegador, y `onPay` solo recibe el resultado elegido.
+// Pasarela de pago simulado (DESIGN_SYSTEM §8.4, TECH_SPEC §11.1). Se ve como un
+// pago real («Cancelar» y «Realizar pago»), pero solo comprueba el formato de la
+// tarjeta: los datos nunca salen del navegador, y `onPay` solo recibe el
+// resultado que da la tarjeta (`resultadoTarjetaSimulada`: 4000 0000 0000 0002
+// se rechaza y cualquier otra se acepta).
 interface PaymentModalProps {
   open: boolean;
   concept: string;
@@ -47,7 +54,7 @@ function VentanaPago({ concept, amount, processing, onPay, onClose }: Omit<Payme
     defaultValues: { holder: '', number: '', expiry: '', cvc: '' },
   });
   // Los datos validados se descartan: solo se pasa el resultado.
-  const pagar = (outcome: SimulatedOutcome) => void handleSubmit(() => onPay(outcome))();
+  const pagar = () => void handleSubmit((tarjeta) => onPay(resultadoTarjetaSimulada(tarjeta.number)))();
 
   return (
     <Modal
@@ -57,11 +64,11 @@ function VentanaPago({ concept, amount, processing, onPay, onClose }: Omit<Payme
       closable={!processing}
       footer={
         <>
-          <Button variant="outline" disabled={processing} onClick={() => pagar('failure')}>
-            {t('payment.fail')}
+          <Button variant="outline" disabled={processing} onClick={onClose}>
+            {t('common.cancel')}
           </Button>
-          <Button disabled={processing} onClick={() => pagar('success')}>
-            {processing ? t('payment.processing') : t('payment.succeed')}
+          <Button disabled={processing} onClick={pagar}>
+            {processing ? t('payment.processing') : t('payment.pay')}
           </Button>
         </>
       }

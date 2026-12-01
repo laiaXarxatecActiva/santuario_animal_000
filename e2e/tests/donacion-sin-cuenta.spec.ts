@@ -28,7 +28,7 @@ test.describe('CU-05 Donar sin cuenta', () => {
     await expect(pago).toBeVisible();
     await expect(pago.getByText(/0,50/)).toBeVisible();
     await rellenarTarjeta(pago);
-    await pago.getByRole('button', { name: t('payment.succeed'), exact: true }).click();
+    await pago.getByRole('button', { name: t('payment.pay'), exact: true }).click();
 
     // El recibo llega por email y también se puede ver o descargar en PDF.
     await expect(page.getByText(t('donate.thanksEmail'))).toBeVisible();

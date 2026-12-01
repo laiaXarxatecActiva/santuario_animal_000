@@ -216,7 +216,7 @@ Errores comunes a todos los casos que no se repiten en cada ficha:
 2. El sistema muestra el formulario: importe (libre, con algunas cantidades sugeridas), nombre, apellidos, email, teléfono opcional, casilla «Donación anónima», mensaje opcional, casilla «Quiero el certificado para desgravar» y la aceptación de la política de privacidad. Si hay sesión de adoptante, el nombre, los apellidos y el email se rellenan con los de su cuenta. El email es obligatorio aunque la donación sea anónima: con él se envía el recibo y se avisa de la operación.
 3. El usuario completa el formulario y pulsa «Continuar».
 4. El sistema valida los datos y muestra la ventana «Pago con tarjeta» con los campos de la tarjeta.
-5. El usuario escribe una tarjeta con buen formato (solo se comprueba el formato y nunca se envía ni se guarda) y pulsa «Simular pago correcto».
+5. El usuario escribe una tarjeta con buen formato (solo se comprueba el formato y nunca se envía ni se guarda) y pulsa «Realizar pago».
 6. El sistema crea la donación (`pending`), la cobra con la pasarela simulada y la marca como `completed` con su `paid_at` y su referencia.
 7. El sistema muestra una página de agradecimiento con el recibo, que se puede ver o descargar en PDF, y envía un email de agradecimiento con el recibo y el enlace al PDF.
 8. Si el usuario es adoptante, la donación queda vinculada a su cuenta y aparece en «Mis aportaciones» (CU-19), además de recibir una notificación `donation_thanks`.
@@ -227,7 +227,8 @@ Errores comunes a todos los casos que no se repiten en cada ficha:
 - **3b.** Falta el nombre, los apellidos, el email o la aceptación de la privacidad, o el email o el teléfono tienen un formato no válido: error en el campo.
 - **3c.** Con «Quiero el certificado para desgravar» marcado, faltan el NIF, la dirección, el código postal, la provincia o el país, o el NIF (con su letra) o el código postal no son válidos: error en el campo. Con los datos correctos, el PDF se titula «Certificado de donación» e incluye el NIF y la dirección.
 - **5b.** La tarjeta tiene un formato no válido (número, caducidad pasada o CVC): error en el campo y no se cobra.
-- **5a.** El usuario pulsa «Simular pago fallido»: la donación se guarda como `failed` con su motivo, y el sistema muestra en una ventana emergente «El pago no se ha completado» con la opción de volver a intentarlo. Un nuevo intento crea una donación nueva.
+- **5a.** El pago se rechaza (en la simulación, con la tarjeta de prueba 4000 0000 0000 0002): la donación se guarda como `failed` con su motivo, y el sistema muestra en una ventana emergente «El pago no se ha completado» con la opción de volver a intentarlo. Un nuevo intento crea una donación nueva.
+- **5b.** El usuario pulsa «Cancelar» en la ventana de pago: se cierra sin crear ninguna donación ni enviar nada, y el formulario conserva lo escrito.
 - **6a.** El usuario tiene sesión de trabajador: la donación se guarda sin `user_id` (RN-03).
 
 **Postcondiciones**
@@ -457,7 +458,7 @@ Errores comunes a todos los casos que no se repiten en cada ficha:
 3. El sistema muestra los planes activos, con el plan por defecto (Usual) preseleccionado, y recuerda que la adopción es simbólica, que el animal no sale del santuario y que puede tener otros adoptantes. También muestra la forma de pago (CU-49), con «Automático» marcado.
 4. El adoptante elige un plan (y, si quiere, el pago «Manual») y pulsa «Continuar».
 5. El sistema comprueba las reglas, crea la adopción en estado `pending` y muestra la pantalla de pago simulado con el importe de la primera cuota.
-6. El adoptante pulsa «Simular pago correcto».
+6. El adoptante escribe la tarjeta y pulsa «Realizar pago».
 7. El sistema, en una sola transacción:
    1. crea el pago `completed` para el primer mes (`period_start` = hoy);
    2. pasa la adopción a `active`, con `start_date` = hoy y `next_billing_date` = hoy + 1 mes.
@@ -470,7 +471,7 @@ Errores comunes a todos los casos que no se repiten en cada ficha:
 - **5a.** Ya tiene una adopción abierta de ese animal: se muestra «Ya tienes una adopción en curso de [nombre]» con un enlace a ella. Si está `pending` o `paused`, se ofrece reintentar el pago (CU-14).
 - **5b.** El animal ha dejado de ser adoptable mientras tanto: se muestra «Este animal ya no admite adopciones» y no se crea nada.
 - **5c.** El plan elegido ya no está activo: se vuelven a cargar los planes y se pide elegir de nuevo.
-- **6a.** El adoptante pulsa «Simular pago fallido»: se guarda el pago como `failed` con su motivo; la adopción sigue `pending` y se muestra, en una ventana emergente con el botón «Volver a intentarlo», «El pago no se ha completado. Puedes intentarlo de nuevo ahora o desde "Mis animales" durante 7 días» (CU-14).
+- **6a.** El pago se rechaza (en la simulación, con la tarjeta de prueba 4000 0000 0000 0002): se guarda el pago como `failed` con su motivo; la adopción sigue `pending` y se muestra, en una ventana emergente con el botón «Volver a intentarlo», «El pago no se ha completado. Puedes intentarlo de nuevo ahora o desde "Mis animales" durante 7 días» (CU-14).
 - **6b.** El adoptante abandona la pantalla de pago: la adopción queda `pending` sin pago, y podrá completarla durante 7 días (CU-14). Si no, se cancela (CU-44).
 
 **Postcondiciones**
@@ -494,7 +495,7 @@ Errores comunes a todos los casos que no se repiten en cada ficha:
 
 1. En «Mis animales», la adopción aparece con el aviso «Pendiente de pago» o «Pausada: la última cuota no se pudo cobrar», y el botón «Pagar ahora».
 2. El adoptante pulsa el botón; el sistema muestra el importe y la pantalla de pago simulado.
-3. El adoptante pulsa «Simular pago correcto».
+3. El adoptante escribe la tarjeta y pulsa «Realizar pago».
 4. El sistema crea el pago `completed` y:
    - si estaba `pending`: la pasa a `active` como en CU-13, paso 7;
    - si estaba `paused`: cobra el periodo que empieza en `next_billing_date`, la pasa a `active` y avanza `next_billing_date` un mes;
@@ -505,7 +506,7 @@ Errores comunes a todos los casos que no se repiten en cada ficha:
 
 - **1a.** Adopción `pending` creada hace más de 7 días: no se ofrece pagar, porque CU-44 la cancelará. Se ofrece iniciar una adopción nueva.
 - **1b.** Adopción `active` con pago manual: el aviso dice cuándo vence la cuota y hasta qué día se puede pagar sin que se pause, con el botón «Pagar la cuota». Antes de los 7 días previos no se ofrece pagar (422 `ADOPTION_NOT_PAYABLE`).
-- **3a.** «Simular pago fallido»: se guarda otro pago `failed` y la adopción no cambia de estado.
+- **3a.** El pago se rechaza (tarjeta de prueba 4000 0000 0000 0002): se guarda otro pago `failed` y la adopción no cambia de estado.
 - **4a.** El animal ha fallecido o se ha trasladado entre tanto: la adopción ya estará cerrada (RN-11) y se informa al adoptante.
 
 **Postcondiciones**
