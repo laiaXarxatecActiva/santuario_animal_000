@@ -310,7 +310,16 @@
       "forgot": "¿Has olvidado tu contraseña?",
       "noAccount": "¿No tienes cuenta?",
       "register": "Regístrate",
-      "locked": "Demasiados intentos. Podrás volver a intentarlo dentro de {{time}}."
+      "locked": "Demasiados intentos. Podrás volver a intentarlo dentro de {{time}}.",
+      "demo": {
+        "title": "Acceso rápido para probar la web",
+        "intro": "Solo para la demostración: entra con un clic como uno de los usuarios de prueba. Sus datos son inventados.",
+        "roles": {
+          "admin": "Administradora",
+          "caretaker": "Cuidadora",
+          "adopter": "Adoptante"
+        }
+      }
     },
     "register": {
       "title": "Crear una cuenta",

@@ -310,7 +310,16 @@
       "forgot": "Has oblidat la contrasenya?",
       "noAccount": "No tens compte?",
       "register": "Registra't",
-      "locked": "Massa intents. Podràs tornar a intentar-ho d'ací a {{time}}."
+      "locked": "Massa intents. Podràs tornar a intentar-ho d'ací a {{time}}.",
+      "demo": {
+        "title": "Accés ràpid per a provar la web",
+        "intro": "Només per a la demostració: entra amb un clic com un dels usuaris de prova. Les seues dades són inventades.",
+        "roles": {
+          "admin": "Administradora",
+          "caretaker": "Cuidadora",
+          "adopter": "Adoptant"
+        }
+      }
     },
     "register": {
       "title": "Crea un compte",
