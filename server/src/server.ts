@@ -1,7 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 import { createApp } from './app.js';
-import { jobsEnabled, loadConfig, sanctuaryEmail } from './config/env.js';
+import { extraOrigins, jobsEnabled, loadConfig, sanctuaryEmail } from './config/env.js';
 import { createJobDeps } from './jobs/job-deps.js';
 import { createJobRunner } from './jobs/registry.js';
 import { startScheduler } from './jobs/scheduler.js';
@@ -28,6 +28,7 @@ const app = createApp({
   uploadsDir: resolve(serverDir, config.UPLOADS_DIR),
   sessionSecret: config.SESSION_SECRET,
   clientUrl: config.CLIENT_URL,
+  extraOrigins: extraOrigins(config),
   email: deps.email,
   payments: deps.payments,
   production: config.NODE_ENV === 'production',

@@ -99,9 +99,29 @@ export function sumarDias(fecha: string, dias: number): string {
 
 const restarDia = (fecha: string) => sumarDias(fecha, -1);
 
-/** Mes que cubre una cuota que empieza en `inicio` y fecha del siguiente cobro. */
-export function periodoCuota(inicio: string): { periodStart: string; periodEnd: string; nextBillingDate: string } {
-  const nextBillingDate = sumarMeses(inicio, 1);
+/** La fecha del mismo mes que `fecha` con el día `dia`, o el último del mes si no existe. */
+function conDia(fecha: string, dia: number): string {
+  const [y = 0, m = 1] = fecha.split('-').map(Number);
+  const ultimoDia = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  return aFecha(y, m - 1, Math.min(dia, ultimoDia));
+}
+
+/**
+ * Mes que cubre una cuota que empieza en `inicio` y fecha del siguiente cobro.
+ * Si `inicio` se recortó al último día de un mes corto, con `inicioAdopcion` el
+ * siguiente cobro recupera el día en que empezó la adopción (o el último del mes
+ * si no existe): una adopción del día 31 cobrada el 30 de noviembre vuelve a
+ * cobrarse el 31 de diciembre, sin ir perdiendo días.
+ */
+export function periodoCuota(
+  inicio: string,
+  inicioAdopcion?: string | null,
+): { periodStart: string; periodEnd: string; nextBillingDate: string } {
+  const unMesDespues = sumarMeses(inicio, 1);
+  const diaInicio = Number(inicio.slice(8, 10));
+  const diaAdopcion = inicioAdopcion ? Number(inicioAdopcion.slice(8, 10)) : diaInicio;
+  const recortado = diaAdopcion > diaInicio && sumarDias(inicio, 1).endsWith('-01');
+  const nextBillingDate = recortado ? conDia(unMesDespues, diaAdopcion) : unMesDespues;
   return { periodStart: inicio, periodEnd: restarDia(nextBillingDate), nextBillingDate };
 }
 

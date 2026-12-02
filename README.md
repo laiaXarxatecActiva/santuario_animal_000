@@ -136,6 +136,7 @@ Los demás valores ya sirven tal cual. Qué hace cada uno:
 | `NODE_ENV`                        | `development`                                                             | Modo de ejecución. Déjalo así                                                                                                       |
 | `PORT`                            | `3000`                                                                    | Puerto de la API                                                                                                                    |
 | `CLIENT_URL`                      | `http://localhost:5173`                                                   | Dirección de la web, para los enlaces de los correos                                                                                |
+| `EXTRA_ORIGINS`                   | _(vacío)_                                                                 | Otras direcciones desde las que abres la web, separadas por comas (ver «Abrir la web desde el móvil»)                               |
 | `DATABASE_URL`                    | `postgres://example_user:example_password@localhost:5432/example_db`      | Base de datos de la aplicación (`usuario:contraseña@servidor:puerto/base`). **Cámbialo** por tus datos                              |
 | `TEST_DATABASE_URL`               | `postgres://example_user:example_password@localhost:5432/example_db_test` | Base de datos de los tests. **Cámbialo** por tus datos                                                                              |
 | `UPLOADS_DIR`                     | `./uploads`                                                               | Carpeta donde se guardan las fotos subidas (dentro de `server/`)                                                                    |
@@ -177,6 +178,14 @@ Arranca dos cosas a la vez: la **API** (en el puerto 3000, líneas marcadas con 
 Abre **http://localhost:5173** en el navegador. 🎉
 
 Para comprobar que la API responde: http://localhost:3000/api/health debe mostrar `{"status":"ok"}`.
+
+#### Abrir la web desde el móvil u otro dispositivo de tu red
+
+1. Arranca con `npm run clover:dev` en vez de `npm run dev`. En las líneas `web` aparece una dirección `Network`, por ejemplo `http://192.168.1.50:5173`.
+2. Añade esa dirección al `.env`: `EXTRA_ORIGINS=http://192.168.1.50:5173` (varias, separadas por comas) y vuelve a arrancar. Sin este paso, el servidor rechaza iniciar sesión, pagar, etc. desde esa dirección (protección contra peticiones de otras webs).
+3. Ábrela en el otro dispositivo, conectado a la misma red wifi.
+
+El navegador mostrará «No seguro» porque la conexión es `http://` y no `https://`. En tu red es normal y la web funciona igual; al desplegarla con un servicio de alojamiento tendrá `https://` y el aviso desaparece. Los enlaces de los correos siguen apuntando a `CLIENT_URL`.
 
 ### Las veces siguientes
 
@@ -248,6 +257,7 @@ Todos se ejecutan desde la carpeta principal del proyecto.
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `npm install`            | Instala las dependencias                                                                                                                                                                   |
 | `npm run dev`            | Arranca la API y la web en modo desarrollo                                                                                                                                                 |
+| `npm run clover:dev`     | Igual, pero la web también se puede abrir desde otros dispositivos de tu red (necesita `EXTRA_ORIGINS`)                                                                                    |
 | `npm run db:reset`       | ⚠️ Borra y vuelve a crear la base de datos de la aplicación con los datos de prueba                                                                                                        |
 | `npm run db:reset:test`  | Lo mismo con la base de datos de los tests                                                                                                                                                 |
 | `npm run users:file`     | Regenera `USUARIOS_PRUEBA.txt`                                                                                                                                                             |

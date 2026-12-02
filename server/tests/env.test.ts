@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { jobsEnabled, loadConfig, loadDatabaseConfig, sanctuaryEmail } from '../src/config/env.js';
+import { extraOrigins, jobsEnabled, loadConfig, loadDatabaseConfig, sanctuaryEmail } from '../src/config/env.js';
 
 const DATABASE_URL = 'postgres://sanctuary:sanctuary@localhost:5432/sanctuary';
 const SESSION_SECRET = 'a'.repeat(32);
@@ -112,5 +112,21 @@ describe('SANCTUARY_EMAIL (CU-06)', () => {
     const config = loadConfig({ DATABASE_URL, SESSION_SECRET, SANCTUARY_EMAIL: 'buzon@ejemplo.test' });
     expect(sanctuaryEmail(config)).toBe('buzon@ejemplo.test');
     expect(() => loadConfig({ DATABASE_URL, SESSION_SECRET, SANCTUARY_EMAIL: 'buzon' })).toThrow(/SANCTUARY_EMAIL/);
+  });
+});
+
+describe('EXTRA_ORIGINS (acceso desde otros dispositivos de la red)', () => {
+  it('sin valor, ninguna dirección más; si se indica, una lista separada por comas', () => {
+    expect(extraOrigins(loadConfig({ DATABASE_URL, SESSION_SECRET }))).toEqual([]);
+    const config = loadConfig({
+      DATABASE_URL,
+      SESSION_SECRET,
+      EXTRA_ORIGINS: 'http://192.168.1.50:5173, http://mi-portatil.local:5173',
+    });
+    expect(extraOrigins(config)).toEqual(['http://192.168.1.50:5173', 'http://mi-portatil.local:5173']);
+  });
+
+  it('rechaza lo que no es una dirección web', () => {
+    expect(() => loadConfig({ DATABASE_URL, SESSION_SECRET, EXTRA_ORIGINS: '192.168.1.50' })).toThrow(/EXTRA_ORIGINS/);
   });
 });
