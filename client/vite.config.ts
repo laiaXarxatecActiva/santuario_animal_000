@@ -10,6 +10,9 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [react()],
+    // Las variables VITE_* (p. ej., VITE_DEMO_LOGIN) se leen del .env de la raíz, el
+    // mismo que usa la API. Vite solo pasa al navegador las que empiezan por VITE_.
+    envDir: '..',
     server: {
       port: 5173,
       proxy: {

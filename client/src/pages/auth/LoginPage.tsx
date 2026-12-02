@@ -10,9 +10,11 @@ import { ApiError } from '../../api/client';
 import { Alert } from '../../components/Alert';
 import { AuthCard } from '../../components/AuthCard';
 import { Button } from '../../components/Button';
+import { DemoLogin } from '../../components/DemoLogin';
 import { PasswordField, TextField } from '../../components/FormFields';
 import { useSetSession } from '../../hooks/useSession';
 import { applyFieldErrors, errorMessage } from '../../utils/apiErrors';
+import { accesoRapidoActivo } from '../../utils/demoLogin';
 import { homeFor, safeNext } from '../../utils/redirect';
 import styles from './AuthPages.module.css';
 
@@ -123,6 +125,15 @@ export function LoginPage() {
           {login.isPending ? t('auth.login.submitting') : t('auth.login.submit')}
         </Button>
       </form>
+      {accesoRapidoActivo() && (
+        <DemoLogin
+          disabled={login.isPending || bloqueado}
+          onEntrar={({ email, password }) => {
+            setValue('email', email);
+            login.mutate({ email, password });
+          }}
+        />
+      )}
       <hr />
       <p className={styles.footer}>
         {t('auth.login.noAccount')}{' '}

@@ -882,6 +882,7 @@ Las rutas protegidas usan un componente `<RequireRole roles={[...]}>` que rediri
 | `JOBS_ENABLED` | `true` | Activa `node-cron` (en las pruebas, `false`) |
 | `JOBS_TRIGGER_TOKEN` | *(aleatorio)* | Fase 4: permite lanzar tareas desde un programador externo |
 | `TZ` | `Europe/Madrid` | Zona horaria del proceso |
+| `VITE_DEMO_LOGIN` | `false` | Cliente (Vite lee el `.env` de la raíz con `envDir: '..'`). Con `true`, `/login` muestra el acceso rápido de demostración con tres usuarios de prueba (AUTH_SPEC §1). Solo para la presentación académica |
 
 `server/src/config/` valida estas variables con Zod al arrancar y detiene el servidor con un mensaje claro si falta alguna.
 

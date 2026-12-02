@@ -148,6 +148,7 @@ Los demás valores ya sirven tal cual. Qué hace cada uno:
 | `PAYMENT_SIMULATION_FAILURE_RATE` | `0.2`                                                                     | Con `random`, probabilidad de que un pago falle (0,2 = 20 %)                                                                        |
 | `JOBS_ENABLED`                    | `true`                                                                    | Tareas programadas diarias (cobro de cuotas a las 03:00, cancelar pendientes de más de 7 días, cerrar bajas). `false` las desactiva |
 | `SANCTUARY_EMAIL`                 | `santuario@santuario.test`                                                | Buzón al que llegan los mensajes del formulario de contacto (en local, los ves en Mailpit)                                          |
+| `VITE_DEMO_LOGIN`                 | `false`                                                                   | `true` muestra en `/login` botones para entrar con un clic como Marta, Nuria o Lucía (ver «Usuarios de prueba»)                     |
 
 > El `.env` nunca se sube a GitHub (está en el `.gitignore`). Si cambias algo con la aplicación arrancada, párala y vuelve a arrancarla.
 
@@ -212,6 +213,8 @@ Para empezar, estos tres bastan:
 | Administradora | `marta.soler@santuario.test` | `MartaSoler26#!` | El panel (`/admin`)            |
 | Cuidadora      | `nuria.peris@santuario.test` | `NuriaPeris26#!` | El panel (`/admin`)            |
 | Adoptante      | `lucia.martinez@correo.test` | `Lucia.buitres1` | «Mis animales» (`/my-animals`) |
+
+**Acceso rápido para la presentación.** Si pones `VITE_DEMO_LOGIN=true` en el `.env` y vuelves a arrancar, la página `/login` muestra estos tres usuarios con su email y contraseña: con un clic se entra como cualquiera de ellos, sin escribir nada. Es cómodo para quien pruebe la web, pero **no es seguro**: cualquiera que abra la web puede entrar como administradora. Úsalo solo con datos de prueba. Si alguien cambia la contraseña de uno de ellos o borra su cuenta, el botón deja de funcionar: `npm run db:reset` lo deja todo como al principio. Para quitarlo, pon `false` (o borra la línea) y vuelve a arrancar.
 
 La lista completa también está en la cabecera de `database/TEST_DATA.sql`. Los dominios `.test` e `.invalid` están reservados y nunca corresponden a direcciones reales.
 
