@@ -1,6 +1,12 @@
 import { z } from 'zod';
 import { PAYMENT_SIMULATION_MODES } from '../services/payment/simulated.gateway.js';
 
+const separarOrigenes = (valor: string) =>
+  valor
+    .split(',')
+    .map((url) => url.trim())
+    .filter((url) => url !== '');
+
 const postgresUrl = z.url({ protocol: /^postgres(ql)?$/, error: 'Debe ser una URL postgres://' });
 
 // Variables de entorno que se usan por ahora. Se irán añadiendo las de
@@ -18,6 +24,14 @@ const databaseEnvSchema = z.object({
 const envSchema = databaseEnvSchema.extend({
   PORT: z.coerce.number().int().min(1).max(65535).default(3000),
   CLIENT_URL: z.url().default('http://localhost:5173'),
+  // Otras direcciones desde las que se abre la web (p. ej., el móvil en la misma red
+  // con `npm run clover:dev`), separadas por comas. Sin valor, solo CLIENT_URL.
+  EXTRA_ORIGINS: z
+    .string()
+    .refine((valor) => separarOrigenes(valor).every((url) => URL.canParse(url) && /^https?:/.test(url)), {
+      error: 'Debe ser una lista de direcciones separadas por comas (p. ej., http://192.168.1.50:5173)',
+    })
+    .optional(),
   SESSION_SECRET: z.string().min(32, { error: 'Debe tener al menos 32 caracteres aleatorios' }),
   // Correo: en local, Mailpit (SMTP en el 1025, interfaz en http://localhost:8025).
   SMTP_HOST: z.string().min(1).default('localhost'),
@@ -62,6 +76,11 @@ export const DEFAULT_SANCTUARY_EMAIL = 'santuario@santuario.test';
 /** SANCTUARY_EMAIL o, si no se indica, el buzón de pruebas. */
 export function sanctuaryEmail(config: Pick<Config, 'SANCTUARY_EMAIL'>): string {
   return config.SANCTUARY_EMAIL ?? DEFAULT_SANCTUARY_EMAIL;
+}
+
+/** EXTRA_ORIGINS: direcciones permitidas además de CLIENT_URL (protección CSRF). */
+export function extraOrigins(config: Pick<Config, 'EXTRA_ORIGINS'>): string[] {
+  return config.EXTRA_ORIGINS ? separarOrigenes(config.EXTRA_ORIGINS) : [];
 }
 
 /** Solo las variables de la base de datos, para los scripts como db:reset. */

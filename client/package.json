@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "clover:dev": "vite --host",
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",

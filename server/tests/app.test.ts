@@ -33,6 +33,18 @@ describe('app', () => {
     expect(res.body.error.code).toBe('ORIGIN_NOT_ALLOWED');
   });
 
+  it('acepta las modificaciones desde las direcciones de extraOrigins (otros dispositivos de la red)', async () => {
+    const conRed = createApp({ ...base, logError: () => {}, extraOrigins: ['http://192.168.1.50:5173'] });
+    const desdeLaRed = await request(conRed)
+      .post('/api/auth/logout')
+      .set('Origin', 'http://192.168.1.50:5173')
+      .send({});
+    expect(desdeLaRed.body.error?.code).not.toBe('ORIGIN_NOT_ALLOWED');
+    const otro = await request(conRed).post('/api/auth/logout').set('Origin', 'https://malicioso.test').send({});
+    expect(otro.status).toBe(403);
+    expect(otro.body.error.code).toBe('ORIGIN_NOT_ALLOWED');
+  });
+
   it('GET /api/health responde que el servidor está en marcha', async () => {
     const res = await request(app).get('/api/health');
     expect(res.status).toBe(200);

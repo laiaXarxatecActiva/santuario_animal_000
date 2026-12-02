@@ -71,6 +71,8 @@ export interface AppOptions {
   sessionSecret: string;
   /** URL del cliente, para los enlaces de los emails. */
   clientUrl: string;
+  /** Otras direcciones desde las que se abre la web (EXTRA_ORIGINS), además de `clientUrl`. */
+  extraOrigins?: string[];
   email: EmailService;
   /** Pasarela de pago (simulada; TECH_SPEC §11.1). */
   payments: PaymentGateway;
@@ -141,7 +143,12 @@ export function createApp(options: AppOptions): Express {
       logError: logger ? (error, contexto) => logger.error({ err: error }, contexto) : undefined,
     });
 
-  app.use('/api', createRequireSameOrigin([options.clientUrl]), express.json({ limit: '100kb' }), requireJson);
+  app.use(
+    '/api',
+    createRequireSameOrigin([options.clientUrl, ...(options.extraOrigins ?? [])]),
+    express.json({ limit: '100kb' }),
+    requireJson,
+  );
   app.use(
     '/api',
     createSessionMiddleware({

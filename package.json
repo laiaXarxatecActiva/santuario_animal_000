@@ -14,6 +14,7 @@
   "scripts": {
     "predev": "npm run users:file",
     "dev": "concurrently -n api,web -c yellow,cyan \"npm run dev -w server\" \"npm run dev -w client\"",
+    "clover:dev": "concurrently -n api,web -c yellow,cyan \"npm run dev -w server\" \"npm run clover:dev -w client\"",
     "db:reset": "npm run db:reset -w server",
     "db:reset:test": "npm run db:reset:test -w server",
     "users:file": "npm run users:file -w server",
