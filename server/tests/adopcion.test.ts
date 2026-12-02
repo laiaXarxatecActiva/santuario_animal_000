@@ -51,6 +51,21 @@ describe('fechas de las cuotas', () => {
       nextBillingDate: '2027-02-28',
     });
   });
+
+  it('CU-43: con la fecha de inicio, el cobro vuelve al día en que empezó la adopción', () => {
+    // Empezó un 31: la cuota de noviembre se cobró el 30, pero la siguiente vuelve al 31.
+    expect(periodoCuota('2026-11-30', '2026-08-31')).toEqual({
+      periodStart: '2026-11-30',
+      periodEnd: '2026-12-30',
+      nextBillingDate: '2026-12-31',
+    });
+    expect(periodoCuota('2027-01-31', '2026-08-31').nextBillingDate).toBe('2027-02-28');
+    expect(periodoCuota('2027-02-28', '2026-08-30').nextBillingDate).toBe('2027-03-30');
+    expect(periodoCuota('2026-11-12', '2026-08-12').nextBillingDate).toBe('2026-12-12');
+    // Si la fecha no se recortó a fin de mes, avanza un mes sin más.
+    expect(periodoCuota('2026-12-02', '2026-08-31').nextBillingDate).toBe('2027-01-02');
+    expect(periodoCuota('2026-11-30', null).nextBillingDate).toBe('2026-12-30');
+  });
 });
 
 describe('CU-14 puedePagar', () => {

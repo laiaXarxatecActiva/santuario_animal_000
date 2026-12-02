@@ -59,7 +59,7 @@ export async function runBilling({
       const estado = { ...adopcion, cancelRequested: adopcion.cancelRequestedAt !== null };
       if (!debeCobrarse(estado, hoy) || adopcion.nextBillingDate === null) return null;
 
-      const periodo = periodoCuota(adopcion.nextBillingDate);
+      const periodo = periodoCuota(adopcion.nextBillingDate, adopcion.startDate);
       // 2a: el periodo ya está pagado; solo se avanza la fecha.
       if (await paymentModel.existsValidForPeriod(client, adoptionId, periodo.periodStart)) {
         await adoptionModel.setNextBillingDate(client, adoptionId, periodo.nextBillingDate);

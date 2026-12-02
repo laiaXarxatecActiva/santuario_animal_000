@@ -839,7 +839,7 @@ Las rutas protegidas usan un componente `<RequireRole roles={[...]}>` que rediri
 | Requisito | Implementación |
 | --- | --- |
 | **Seguridad HTTP** | `helmet` con su configuración por defecto (CSP, `nosniff`, `Referrer-Policy: no-referrer`, HSTS); cookies `httpOnly` y `sameSite=lax`; `app.set('trust proxy', 1)` en producción; límite de tamaño del cuerpo JSON (100 kB) |
-| **CSRF** | `sameSite=lax`; las peticiones que modifican datos se rechazan (403 `ORIGIN_NOT_ALLOWED`) si llegan con un `Origin` distinto de `CLIENT_URL` o con `Sec-Fetch-Site: cross-site` (`requireSameOrigin`), y solo se acepta `application/json` (las subidas `multipart` exigen una cabecera `X-Requested-With`). No hay CORS: cliente y API comparten origen, así que no se envía ninguna cabecera `Access-Control-Allow-*` |
+| **CSRF** | `sameSite=lax`; las peticiones que modifican datos se rechazan (403 `ORIGIN_NOT_ALLOWED`) si llegan con un `Origin` distinto de `CLIENT_URL` (y de las direcciones de `EXTRA_ORIGINS`) o con `Sec-Fetch-Site: cross-site` (`requireSameOrigin`), y solo se acepta `application/json` (las subidas `multipart` exigen una cabecera `X-Requested-With`). No hay CORS: cliente y API comparten origen, así que no se envía ninguna cabecera `Access-Control-Allow-*` |
 | **Inyección SQL** | Solo consultas parametrizadas; listas blancas para la ordenación |
 | **XSS** | React escapa por defecto; prohibido `dangerouslySetInnerHTML` con contenido del usuario. Los textos de las actualizaciones son texto plano con saltos de línea. |
 | **Autorización** | En el servidor, en cada ruta ([§9](#9-autenticación-y-autorización)) |
@@ -868,6 +868,7 @@ Las rutas protegidas usan un componente `<RequireRole roles={[...]}>` que rediri
 | `NODE_ENV` | `development` | `development`, `test` o `production` |
 | `PORT` | `3000` | Puerto de la API |
 | `CLIENT_URL` | `http://localhost:5173` | URL del cliente (para los enlaces de los emails) |
+| `EXTRA_ORIGINS` | _(vacío)_ | Otras direcciones permitidas por `requireSameOrigin`, separadas por comas (p. ej., el móvil en la red local con `npm run clover:dev`) |
 | `DATABASE_URL` | `postgres://example_user:example_password@localhost:5432/example_db` | Base de datos de desarrollo (valor de ejemplo; con Docker Compose, `sanctuary:sanctuary@…/sanctuary`) |
 | `TEST_DATABASE_URL` | `postgres://example_user:example_password@localhost:5432/example_db_test` | Base de datos de pruebas (con Docker Compose, `…/sanctuary_test`) |
 | `SESSION_SECRET` | *(aleatorio, 32+ caracteres)* | Firma de la cookie de sesión |

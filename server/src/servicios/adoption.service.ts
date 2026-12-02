@@ -182,7 +182,10 @@ export function createAdoptionService({
     if (primerPago) await animalAdoptable(adopcion.animal.id);
 
     const hoy = reloj.hoy();
-    const periodo = periodoCuota(primerPago ? hoy : (adopcion.nextBillingDate ?? hoy));
+    const periodo = periodoCuota(
+      primerPago ? hoy : (adopcion.nextBillingDate ?? hoy),
+      primerPago ? null : adopcion.startDate,
+    );
     // CU-49: en la cuota manual se aplica el cambio de plan programado, como en CU-43 paso 1.
     const cuotaManual = adopcion.status === 'active';
     const plan = cuotaManual ? (adopcion.nextPlan ?? adopcion.plan) : adopcion.plan;

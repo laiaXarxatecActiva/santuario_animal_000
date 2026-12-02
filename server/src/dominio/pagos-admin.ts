@@ -42,6 +42,7 @@ export function cuotaPendiente(
     status: AdoptionStatus;
     cancelRequested: boolean;
     nextBillingDate: string | null;
+    startDate?: string | null;
     createdAt: Date;
     plan: PlanCuota;
     nextPlan: PlanCuota | null;
@@ -55,5 +56,5 @@ export function cuotaPendiente(
   }
   const abierta = adopcion.status === 'active' || adopcion.status === 'paused';
   if (!abierta || adopcion.cancelRequested || adopcion.nextBillingDate === null) return null;
-  return { ...periodoCuota(adopcion.nextBillingDate), plan };
+  return { ...periodoCuota(adopcion.nextBillingDate, adopcion.startDate), plan };
 }
