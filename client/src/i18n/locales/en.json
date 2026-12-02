@@ -310,7 +310,16 @@
       "forgot": "Forgotten your password?",
       "noAccount": "No account yet?",
       "register": "Sign up",
-      "locked": "Too many attempts. You can try again in {{time}}."
+      "locked": "Too many attempts. You can try again in {{time}}.",
+      "demo": {
+        "title": "Quick access to try the website",
+        "intro": "Demo only: sign in with one click as one of the test users. Their details are made up.",
+        "roles": {
+          "admin": "Administrator",
+          "caretaker": "Caretaker",
+          "adopter": "Adopter"
+        }
+      }
     },
     "register": {
       "title": "Create an account",
